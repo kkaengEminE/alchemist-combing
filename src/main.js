@@ -214,7 +214,7 @@ function modal(name){
   <p class="keyguide">${practice?'체험용 재료와 설정은 본편과 분리되며 저장되지 않습니다.':'이 브라우저에 자동 저장됩니다. 다른 브라우저를 사용하거나 파일 위치를 바꾸면 저장한 기록이 보이지 않을 수 있어요.'}</p>`
  }else if(name==='credit'){
   title='제작 정보'
-  inside='<p>몽돌 연금술사 · 3D 시험판 0.5.0<br>우화 「버려진 마법의 돌」에서 출발한 여울곶 이야기</p><p>Ganges River Pebbles · Amal Kumar<br>Wood Table Large · Dimitrios Savva<br>Poly Haven / CC0</p><p>Waves Lapping a Pebbled Beach · apintofmild<br>Freesound #819474 / CC0</p><p>Hand Models for Godot XR Tools · Miodrag Sejic<br>손 모델과 피부 텍스처 / CC0</p><p>Three.js / MIT　·　Sculta</p>'
+  inside='<p>몽돌 연금술사 · 3D 시험판 0.5.1<br>우화 「버려진 마법의 돌」에서 출발한 여울곶 이야기</p><p>Ganges River Pebbles · Amal Kumar<br>Wood Table Large · Dimitrios Savva<br>Poly Haven / CC0</p><p>Waves Lapping a Pebbled Beach · apintofmild<br>Freesound #819474 / CC0</p><p>Hand Models for Godot XR Tools · Miodrag Sejic<br>손 모델과 피부 텍스처 / CC0</p><p>Three.js / MIT　·　Sculta</p>'
  }else if(name==='gift'){
   title='마지막 배가 올 시간'
   inside='<p>황금 철판을 등대의 반사판으로 보낼까요? 철판 한 장이 작업대에서 사라지고, 등대에 불이 들어옵니다. 그 뒤에도 산책을 계속할 수 있어요.</p>'+btn('deliver','반사판 보내기','gold main')
@@ -418,7 +418,7 @@ function action(str,strength=0){
    if(msg)return toast(msg)
    cancelCharge();v.release();peek=held.id;toast(label(held)+'  ·  돌 주머니에 보관',true,1100);sound('pickup')
   }else if(k==='toss'||k==='down'){
-   if(k==='toss'){thrown(s,s.held);sound('toss')}
+   if(k==='toss')thrown(s,s.held)
    v.release(k==='down',k==='toss',strength);s.held=null;cancelCharge()
   }else return
   changed()
@@ -564,7 +564,7 @@ function inputs(){
   else if(!opt.mute&&v.mode!=='title')audio(true,s.mode==='desk')
  })
 }
-function hud({selected:q,place,walking}){
+function hud({selected:q,place,walking,casting}){
  const {x,z}=v.a
  const prof=$('#prof')
  prof.hidden=!report
@@ -579,7 +579,8 @@ function hud({selected:q,place,walking}){
  const loc=z<.55?'물가':z<8.19?'여울곶 몽돌해변':z>13.4?'여울 연구실':place==='shop'?'닻별 상점':'여울 바닷길'
  if($('#place').textContent!==loc)$('#place').textContent=loc
  const aiming=locked()||(opt.look&&!fallback)||!mouse
- $('#aim').hidden=!!s.held||!aiming||!opt.markers
+ $('#wander').hidden=casting
+ $('#aim').hidden=casting||!!s.held||!aiming||!opt.markers
  let hint=charge?'손을 놓으면 던집니다':s.held?'마우스 휠로 돌려 보기':place==='desk'?'감정과 연금술':place==='shop'?'표류물 매입과 도구 판매':
  z>13.2?'안쪽 작업대에 다가가세요':z>=8.19?'구리 돔은 연구실　·　줄무늬 차양은 상점':
  !locked()&&opt.look&&!fallback?'클릭으로 둘러보기　·　방향키 시선　·　I 가방':

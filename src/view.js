@@ -1,3 +1,4 @@
+import {castTiming} from './cast.js'
 import {furnishings,preview} from './fittings.js'
 import * as T from 'three'
 import {group,mesh,mat,flat,oval,torus,pi,V,textures,specimen,shade,pebGeo,loadMaps,brass} from './objects.js'
@@ -22,7 +23,7 @@ export async function makeView(el){
  let walkSway=true
  const motions=group(land.s),falls=[],keys=new Set()
  const a={x:0,z:2.53,yaw:0,pitch:.71}
- let thrown=false,afterglow=0,wind=0,glance=null,anim=null,walking=false,saveFall=null
+ let cast=null,afterglow=0,wind=0,glance=null,anim=null,walking=false,saveFall=null
  let mode='title',selected=null,held=null,holdT=0,dropT=-10,clock=0,
  stone=null,metal=null,spin=0,fly=null,dusk=0,quality=1,swivel=0,bobbing=0
  let beat=0
@@ -41,14 +42,14 @@ export async function makeView(el){
   if(!open(a.x,a.z)){a.x=0;a.z=2.53}
   swivel=0;spin=0;wind=0;anim=null;glance=null
   selected=null;held=null;falls.length=0;motions.clear();keys.clear()
-  dropT=-10;hand.put(null)
+  dropT=-10;cast=null;hand.put(null)
  }
  function remove(o){strand.show(o,false);selected=null;if(o.kind!=='stone')land.refreshShadow()}
  function turn(y,p,d,delay=0){
   anim={yaw:a.yaw,pitch:a.pitch,dx:wrap(y-a.yaw),dy:p-a.pitch,st:clock+delay,d}
  }
  function pick(o,age=0){
-  remove(o);held=o;holdT=clock-age;hand.put(o);spin=0;wind=0;dropT=-10;thrown=false
+  remove(o);held=o;holdT=clock-age;hand.put(o);spin=0;wind=0;dropT=-10;cast=null
   if(age===0&&a.z<EDGE){
    const yaw=wrap(a.yaw)
    glance=[yaw,a.pitch]
@@ -59,18 +60,32 @@ export async function makeView(el){
  function release(back=false,toss=false,strength=0){
   if(!held)return
   if(back)strand.show(held,true)
-  thrown=toss;afterglow=hand.warmth
+  afterglow=hand.warmth
+  cast=null
   if(toss){
-   const obj=specimen(held)
-   const {origin,rotation,radius}=hand.launch(cam)
-   hand.put(null)
-   const body=landing(origin,a.yaw,a.pitch,strength)
-   const item={...held,loose:true}
-   obj.scale.setScalar(radius);obj.position.copy(origin);obj.quaternion.copy(rotation)
-   motions.add(obj);falls.push({obj,rotation,radius,body,item,strength})
-   if(glance){anim=null;falls.at(-1).after=glance}
+   cast={...castTiming(strength,wind,clock-holdT),item:held,yaw:a.yaw,pitch:a.pitch,
+    after:glance,launched:false}
+   anim=null
   }else if(glance)turn(...glance,.39,.12)
   glance=null;dropT=clock;held=null;wind=0
+ }
+ // Sample the exact release pose even when the display skips over this
+ // instant. Until here the pebble is still parented to the moving hand.
+ function launch(){
+  const {release,power,yaw,pitch,item,after}=cast
+  const at=dropT+release
+  hand.draw(at,at-holdT,release,spin,afterglow,cast)
+  const {origin,rotation,radius}=hand.launch(cam)
+  hand.put(null);cast.launched=true
+  const body=landing(origin,yaw,pitch,power),obj=specimen(item)
+  obj.scale.setScalar(radius);obj.position.copy(origin);obj.quaternion.copy(rotation)
+  // Keep the angular momentum of the wrist around one fixed axis in flight.
+  const axis=V(-1,-.09,-.23).normalize().applyQuaternion(cam.quaternion)
+  motions.add(obj)
+  falls.push({obj,rotation,axis,radius,body,item:{...item,loose:true},strength:power,after,at})
+ }
+ function canPick(){
+  return !held&&clock-dropT>(cast?cast.duration-.058:.26)
  }
  function splash(f){
   const {x,y,z}=f.body
@@ -82,9 +97,11 @@ export async function makeView(el){
   for(let i=falls.length-1;i>=0;i--){
    const f=falls[i],b=f.body
    if(!f.splash){
-    const hit=advance(b,dt,clock,f.radius*.69+(b.z<EDGE?.071:0))
+    // In the hand-off frame, only the part after release is in free flight.
+    const elapsed=min(dt,max(0,clock-f.at))
+    const hit=advance(b,elapsed,clock,f.radius*.69+(b.z<EDGE?.071:0))
     f.obj.position.set(b.x,b.y,b.z)
-    f.obj.quaternion.copy(f.rotation);f.obj.rotateX(b.roll);f.obj.rotateZ(b.roll*.644)
+    f.obj.quaternion.setFromAxisAngle(f.axis,b.roll).multiply(f.rotation)
     if(hit==='tap')sound('bounce')
     if(hit==='sea'||hit==='rest'){
      f.obj.removeFromParent()
@@ -111,6 +128,8 @@ export async function makeView(el){
  }
  // Resolve flights on sleep, save & exit, or entering the lab.
  function settle(s){
+  if(cast&&!cast.launched)launch()
+  cast=null
   for(const f of falls){
    if(f.splash)continue
    const b=f.body
@@ -212,6 +231,7 @@ export async function makeView(el){
  }
  function manual(){
   anim=glance=null
+  if(cast)cast.after=null
   for(const f of falls)f.after=null
  }
  function move(dt){
@@ -256,22 +276,28 @@ export async function makeView(el){
   land.frame(t,cam.position.x,dusk,s.lit,cam.position.z)
   wildlife(s,t,cam.position)
   strand.frame(t,cam,quality)
-  if(!title)physics(s,dt,sound)
+  if(!title){
+   if(cast&&!cast.launched&&t-dropT>=cast.release){
+    launch();sound('toss',cast.power)
+   }
+   if(cast&&t-dropT>=cast.duration)cast=null
+   physics(s,dt,sound)
+  }
   const place=door(a)
   selected=null
-  if(!title&&!held&&!paused&&t-dropT>.26){
+  if(!title&&!paused&&canPick()){
    selected=(mouse&&strand.aim(cam,...mouse))||strand.aim(cam)
   }
   strand.highlight(markers?selected:null)
   renderer.clear();renderer.render(land.s,cam)
-  if(!title&&(held||t-dropT<(thrown?.47:.31))){
+  if(!title&&(held||t-dropT<(cast?.duration??.31))){
    const age=t-holdT,down=held?-1:t-dropT
    const delay=s.owned.sensor?.69:1.35
-   const warm=held?intensity(held)*ease((age-.18)/delay):afterglow*(1-ease(down/.21))
-   hand.draw(t,age,down,spin,warm,thrown,wind)
+   const warm=held?intensity(held)*ease((age-.18)/delay):afterglow*(1-ease((down-(cast?.release??0))/.21))
+   hand.draw(t,age,down,spin,warm,cast,wind)
    renderer.clearDepth();renderer.render(hand.scene,hand.camera)
   }
-  return {selected:selected?.o,place,walking}
+  return {selected:selected?.o,place,walking,casting:!!cast&&!canPick()}
  }
  function rotate(dx,dy){
   if(mode==='desk')swivel+=dx*.015
@@ -302,7 +328,7 @@ export async function makeView(el){
  return {stats:strand.stats,tools,furnish,refreshShadow:land.refreshShadow,sway:b=>{walkSway=b},keys,a,inspect,season,pick,release,remove,bindTable,animate,render,rotate,resize,settle,
    get mode(){return mode},set mode(m){mode=m;keys.clear()},
    get busy(){return !!fly},get selected(){return selected?.o},get place(){return door(a)},
-   hit:(x,y)=>strand.aim(cam,x,y)?.o,quality:q=>{quality=q;resize()},
+   hit:(x,y)=>canPick()?strand.aim(cam,x,y)?.o:null,quality:q=>{quality=q;resize()},
    resetLook(){manual();turn(0,.16,.46)},
    wind:f=>wind=f,spin:d=>spin+=d,saveOnLand:f=>saveFall=f
  }

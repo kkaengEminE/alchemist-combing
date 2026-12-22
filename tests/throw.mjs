@@ -54,7 +54,13 @@ try{
  await p.mouse.click(512,320);await tick(1.83)
  const first=(await state()).held
  assert.ok(first?.slot)
- await press('e');await tick(2.4)
+ await press('e')
+ // A second click during the forward swing must not replace the pending stone.
+ await p.mouse.click(512,320);await tick(.01)
+ assert.equal(await p.locator('#wander').isHidden(),true)
+ assert.equal((await state()).held,null)
+ await tick(2.4)
+ assert.equal(await p.locator('#wander').isHidden(),false)
  let data=await state(),o=data.landed[first.id]
  assert.equal(o?.loose,true);assert.equal(data.depth[o.slot],1)
  console.log('Short throw landed',o.x,o.z)
@@ -73,4 +79,17 @@ try{
  assert.equal(saved.rocks[0].id,first.id);assert.deepEqual(saved.landed,{})
  assert.equal(saved.depth[o.slot],1);assert.deepEqual(errors,[])
  console.log('PASS: short throw, leave and return, reload, pick up, put down, bag once')
+ // An immediate rethrow starts before the hand has risen. Even a save & exit
+ // in this pose must settle the stone once, never duplicate it or lose it.
+ await aim(0,1.32);await press('e')
+ const quick=(await state()).held
+ assert.ok(quick)
+ await press('e')
+ await p.reload();await p.waitForSelector('[data-act=start]');await act('start')
+ const resumed=await state()
+ assert.equal(resumed.held,null);assert.equal(resumed.tossed,2)
+ assert.equal(resumed.landed[quick.id]?.id,quick.id)
+ assert.equal(Object.keys(resumed.landed).length,1)
+ assert.deepEqual(errors,[])
+ console.log('PASS: immediate tap and page exit before finger release')
 } catch(e){console.log(errors.slice(0,1));await shot('loose-error');throw e}finally{await browser.close()}

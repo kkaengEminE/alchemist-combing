@@ -12,7 +12,7 @@ export function audio(active,desk=false){
  }
  ctx.resume().catch(()=>{});level.gain.value=.6;sea.volume=desk?.14:.53;sea.play().catch(()=>{})
 }
-export function sound(k){
+export function sound(k,power=0){
  if(!ctx||!level.gain.value)return
  const now=ctx.currentTime
  function ping(f,vol=.12,len=.24,delay=0,end=f,type='sine'){
@@ -29,7 +29,7 @@ export function sound(k){
   b.connect(filter);filter.connect(gain);gain.connect(level);b.start(t);b.stop(t+len)
  }
  if(k==='water'){hush(2200,.28,.52);ping(410,.18,.32,0,117);ping(290,.09,.19,.08,454)}
- if(k==='toss')hush(620,.31,.29)
+ if(k==='toss')hush(530+power*244,.139+.18*power,.172+.12*power)
  if(k==='pickup'){hush(1900,.096);ping(410,.072,.089,0,290,'triangle')}
  if(k==='rub'){hush(1380,.118,.15);ping(712,.023,.24,0,960)}
  if(k==='polish'){hush(3150,.16,.28);ping(216,.032,.18,0,182,'triangle')}

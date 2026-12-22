@@ -1,3 +1,4 @@
+import {armMotion,loosen} from './cast.js'
 import {smoothHand,fitGrip} from './grip.js'
 import {rng,shape} from './model.js'
 import * as T from 'three'
@@ -164,21 +165,26 @@ export async function createHand(){
  scene.add(new T.HemisphereLight(0xfff5e5,0x8197a8,1.27))
  const rim=new T.DirectionalLight(0xffd998,3.2);rim.position.set(-1,1.17,-1.53);scene.add(rim)
  const fill=new T.DirectionalLight(0xb6e4ff,.6);fill.position.set(1,-.3,.3);scene.add(fill)
- const anchor=group(scene),swing=group(anchor),basis=group(swing)
- basis.quaternion.copy(orient)
+ const anchor=group(scene),swing=group(anchor),wrist=group(swing),basis=group(wrist),arm=group(swing)
+ basis.quaternion.copy(orient);arm.quaternion.copy(orient)
+ // Pivot just under the leather strap. Only the hand and its prop flick;
+ // the sleeve continues along the line of the forearm.
+ basis.position.set(0,0,-.012).applyQuaternion(orient)
+ const openPose=Object.fromEntries(Object.keys(curl).map(name=>[name,[]]))
  const rig=file.scene
  const heat={value:0},skin=seaSkin(map,detail,orm,heat)
  const glow=new T.PointLight(0xffbb67,0,.22,1.85)
  const hand=rig.getObjectByName('mesh_Hand_R')
  hand.material=skin;hand.castShadow=hand.receiveShadow=true;hand.frustumCulled=false
  const coarse=hand.geometry;hand.geometry=smoothHand(coarse)
- basis.add(rig);tailoring(basis);decorate(rig);basis.add(glow)
+ basis.add(rig);tailoring(arm);decorate(rig);basis.add(glow)
  const pose=handPose(rig),solve=fitGrip(hand,coarse,pose,curl)
- let contact=curl,coef=null,angle=Infinity,temperature=0
+ let contact=curl,coef=null,angle=Infinity,temperature=0,lateral=1
  const socket=group(basis),head=group(socket)
  const cfg={yaw:33,pitch:-6,roll:18,distance:.91,u:.667,v:.599,center:[-45,23,-109],turn:-58,slope:5,size:49,curl}
  function resize(w,h){
   let span=Math.max(0,Math.min(1,(w/h-.63)/.82))
+  lateral=Math.min(1,w/h/.64)
   camera.fov=27+19*(1-span)
   camera.setViewOffset(w,h,-(cfg.u-.5)*span*w,-(cfg.v-.5)*h,w,h)
   camera.updateProjectionMatrix()
@@ -193,28 +199,29 @@ export async function createHand(){
    coef=[r()*1.5+1.5,r()*2+2,r()*2+3];angle=Infinity
   }
  }
- function draw(t,age,down,turn,warm=1,throwing=false,wind=0){
+ function draw(t,age,down,turn,warm=1,cast=null,wind=0){
   temperature=warm
-  const follow=throwing?Math.sin(pi*clamp(down/.375)):0
   heat.value=warm*(.96+.04*Math.sin(3*t))
   glow.position.set(.053,.03,-.13);glow.intensity=.00057*heat.value
-  const raise=ease(age/.41),fall=throwing?ease((down-.156)/.31):ease(down/.30)
-  const drift=1-raise+fall
+  const motion=armMotion(wind,cast,down)
+  const lifting=(1-ease(age/.41))*(1-motion.raise)
+  const drift=lifting+(cast?0:ease(down/.30))
   socket.position.fromArray(cfg.center).multiplyScalar(.001)
   socket.rotation.set(cfg.slope*rad,0,cfg.turn*rad)
   head.rotation.set(.08,turn+.07*Math.sin(t*.76),-.12)
   head.scale.setScalar(cfg.size*.001)
-  basis.position.copy(socket.position).applyQuaternion(orient).negate()
-  swing.rotation.set((cfg.pitch+1.45*Math.sin(t*1.26))*rad+drift*.47-.53*follow+.32*wind,
-    (cfg.yaw+2.35*Math.sin(t*.81))*rad+drift*.24-.25*follow+.17*wind,
-    (cfg.roll+1.55*Math.sin(t*.67))*rad-drift*.13+.22*follow,'ZXY')
-  anchor.position.set(.056*drift-.065*follow+.055*wind,Math.sin(t*1.79)*.003-.44*drift+.056*follow-.032*wind,-cfg.distance+.07*drift-.24*follow+.09*wind)
+  arm.position.copy(socket.position).applyQuaternion(orient).negate()
+  wrist.position.copy(arm.position).sub(basis.position)
+  wrist.rotation.set(motion.flex,0,motion.twist,'ZXY')
+  swing.rotation.set((cfg.pitch+1.45*Math.sin(t*1.26))*rad+drift*.47+motion.pitch,
+    (cfg.yaw+2.35*Math.sin(t*.81))*rad+drift*.24+motion.yaw,
+    (cfg.roll+1.55*Math.sin(t*.67))*rad-drift*.13+motion.roll,'ZXY')
+  anchor.position.set(.056*drift+motion.x*lateral,Math.sin(t*1.79)*.003-.44*drift+motion.y,-cfg.distance+.07*drift+motion.z)
   if(head.children.length&&Math.abs(angle-head.rotation.y)>.033){
    angle=head.rotation.y
    contact=solve(head.children[0].children[0].children[0],coef)
   }
-  const open=throwing?1-ease(down/.144):1
-  pose((1-.21*(1-raise))*open,contact)
+  pose(1-.21*lifting,cast?loosen(openPose,contact,down-cast.release):contact)
  }
  // Project the prop from the hand camera into the landscape with matching
  // apparent size and orientation, so the throw starts at the fingertips.
