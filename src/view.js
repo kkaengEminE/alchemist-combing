@@ -5,6 +5,8 @@ import {beachScene} from './land.js'
 import {tableScene} from './desk.js'
 import {rng,intensity} from './model.js'
 import {bed} from './bed.js'
+import {studio} from './studio.js'
+import {returningLife} from './returningLife.js'
 import {LAB,STORE,EDGE,HALF,open,door,clamp,ease,height,landing,advance,wrap} from './coast.js'
 const {min,max,sin,cos,abs}=Math
 export async function makeView(el){
@@ -14,6 +16,8 @@ export async function makeView(el){
  await loadMaps(renderer)
  const land=beachScene(),desk=tableScene(),cam=new T.PerspectiveCamera(62,1,.024,220)
  const hand=await createHand(),strand=bed(land.s)
+ const tools=studio(desk),wildlife=returningLife(land.s)
+ let walkSway=true
  const motions=group(land.s),falls=[],keys=new Set()
  const a={x:0,z:2.53,yaw:0,pitch:.71}
  let thrown=false,afterglow=0,wind=0,glance=null,anim=null,walking=false,saveFall=null
@@ -167,7 +171,12 @@ export async function makeView(el){
   const bulb=new T.PointLight(gold?0xffba26:0xb1e4dc,0,3);sparks.add(bulb)
   fly={st:clock,action,duration,fn,sparks,fragments,bulb,gold,impact,subject,finish,changes};sparks.visible=false
  }
- function table(t){
+ function table(t,dt){
+  if(tools.active){
+   tools.tick(dt)
+   renderer.clear();renderer.render(desk.s,desk.cam)
+   return
+  }
   if(stone){stone.obj.rotation.y=swivel-.385+.12*sin(t*.46);stone.base.position.y=.284+.01*sin(t*2)}
   if(metal){metal.obj.rotation.y=swivel+.26+.17*sin(t*.52);metal.base.position.y=.244}
   if(fly){
@@ -228,7 +237,7 @@ export async function makeView(el){
  }
  function render(s,t,dt,mouse,paused,sound,markers=true){
   clock=t
-  if(mode==='desk'){table(t);return {}}
+  if(mode==='desk'){table(t,dt);return {}}
   let title=mode==='title'||mode==='end'
   if(!title&&!paused)move(dt)
   dusk+=(Number(mode==='end'||(mode==='title'&&s.lit))-dusk)*min(dt*2.1,1)
@@ -237,11 +246,12 @@ export async function makeView(el){
    cam.position.set(.12*sin(t*.14),1.326+.034*sin(t*.33),2.92)
    cam.rotation.set(-.105+.004*sin(t*.21),-.017,0,'YXZ')
   }else{
-   cam.position.set(a.x,1.44+height(a.z)+bobbing*sin(beat),a.z)
+   cam.position.set(a.x,1.44+height(a.z)+(walkSway?bobbing*sin(beat):0),a.z)
    cam.rotation.set(-a.pitch,a.yaw,0,'YXZ')
   }
   cam.updateMatrixWorld()
   land.frame(t,cam.position.x,dusk,s.lit,cam.position.z)
+  wildlife(s,t,cam.position)
   strand.frame(t,cam,quality)
   if(!title)physics(s,dt,sound)
   const place=door(a)
@@ -283,7 +293,7 @@ export async function makeView(el){
   ctx.drawImage(el,0,el.height-h*pixel,w*pixel,h*pixel,0,0,canvas.width,canvas.height)
   renderer.setViewport(0,0,innerWidth,innerHeight)
  }
- return {stats:strand.stats,keys,a,inspect,season,pick,release,remove,bindTable,animate,render,rotate,resize,settle,
+ return {stats:strand.stats,tools,refreshShadow:land.refreshShadow,sway:b=>{walkSway=b},keys,a,inspect,season,pick,release,remove,bindTable,animate,render,rotate,resize,settle,
    get mode(){return mode},set mode(m){mode=m;keys.clear()},
    get busy(){return !!fly},get selected(){return selected?.o},get place(){return door(a)},
    hit:(x,y)=>strand.aim(cam,x,y)?.o,quality:q=>{quality=q;resize()},

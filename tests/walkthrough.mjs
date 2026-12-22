@@ -15,7 +15,7 @@ const s=M.reset(404),all=M.shore(s),slot='beachcombing.alchemist.v1'
 await p.addInitScript(([s,slot])=>{
  if(!localStorage.getItem(slot)){
   localStorage.setItem(slot,JSON.stringify(s))
-  localStorage.setItem(slot+'.settings',JSON.stringify({look:false,mute:true,quality:0}))
+  localStorage.setItem(slot+'.settings',JSON.stringify({look:false,mute:true,quality:0,simple:true}))
  }
  let draw,now=performance.now()
  window.requestAnimationFrame=fn=>{draw=fn}

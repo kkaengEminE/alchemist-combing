@@ -197,6 +197,73 @@ function packet(g,bag){
  }
 }
 export const brass=()=>mat(0xc78942,.29,.68),gold=()=>mat(0xffbb21,.19,.78)
+// The cabochon retains its original mineral and inclusions after setting.
+function jewel(p,o,x,y,z,w,h,d){
+ const a=oval(p,mineral(o.hue,o.seed,true),x,y,z,w,h,d,36)
+ if(!o.mark)return a
+ const pale=mat(0xffedb8,.18,.46),azure=mat(0x7adace,.16,.26)
+ const pos=(x,z)=>[x,Math.sqrt(Math.max(0,1-x*x-z*z))+.015,z]
+ const veins=group(p,x,y,z);veins.scale.set(w,h,d)
+ if(o.mark==='eye'){
+  for(let i=0;i<4;i++){
+   const r=.13+i*.145
+   torus(veins,i%2?azure:pale,0,Math.sqrt(1-r*r)+.01,0,r,.026).rotation.x=pi/2
+  }
+  oval(veins,mat(0x092630,.12,.3),0,1.01,0,.11,.035,.11)
+ }else if(o.mark==='star'){
+  for(let i=0;i<6;i++){
+   const ang=i*pi/3+.3
+   for(let j=0;j<6;j++){
+    const point=n=>pos(n*.134*Math.cos(ang),n*.134*Math.sin(ang))
+    stick(veins,pale,point(j),point(j+1),.038-.005*j,.033-.005*j)
+   }
+  }
+  oval(veins,pale,0,1.02,0,.12,.04,.12)
+ }else{
+  for(let k=0;k<2;k++)for(let n=-10;n<10;n++){
+   const point=i=>pos(i*.08,.18*Math.sin(i*.35)+.23*k-.13)
+   stick(veins,k?azure:pale,point(n),point(n+1),k?.025:.052)
+  }
+ }
+ return a
+}
+function setting(g,o){
+ const silver=mat(0xcddedb,.21,.72),navy=mat(0x123346,.34,.44),amber=gold()
+ if(o.style==='sun'){
+  const base=group(g,0,-.06,0);base.rotation.x=.65
+  for(const x of [-.056,.056])torus(base,amber,0,0,x,.57,.062,56)
+  for(const side of [-1,1])stick(base,brass(),[side*.49,.29,0],[side*.253,.585,0],.088,.061)
+  cyl(base,brass(),0,.565,0,.424,.31,.126,38)
+  torus(base,amber,0,.641,0,.36,.044).rotation.x=pi/2
+  for(let i=0;i<12;i++){
+   const t=i*pi/6
+   oval(base,amber,.392*Math.cos(t),.67,.392*Math.sin(t),.096,.051,.046).rotation.y=-t
+  }
+  jewel(base,o,0,.65,0,.319,.222,.319)
+  return
+ }
+ if(o.style==='moon'){
+  cyl(g,navy,0,-.05,0,.821,.76,.128,64)
+  torus(g,silver,0,.025,0,.804,.04,64).rotation.x=pi/2
+  const crescent=cached('lunar-arc',()=>{
+   const sh=new T.Shape()
+   sh.moveTo(.17,.685);sh.bezierCurveTo(-.92,.88,-.98,-.745,.14,-.711)
+   sh.bezierCurveTo(-.46,-.36,-.52,.344,.17,.685)
+   const geo=new T.ExtrudeGeometry(sh,{depth:.042,bevelSize:.024,bevelThickness:.022,bevelSegments:3,curveSegments:40})
+   return geo.rotateX(-pi/2)
+  })
+  mesh(g,crescent,silver,0,.056,0)
+  for(let i=0;i<5;i++){
+   const t=i*.49-.98,x=.625*Math.cos(t),z=.625*Math.sin(t)
+   oval(g,amber,x,.088,z,.025,.024,.093,8)
+   oval(g,amber,x,.088,z,.077,.024,.024,8)
+  }
+  torus(g,amber,.071,.116,0,.353,.026).rotation.x=pi/2
+  jewel(g,o,.071,.113,0,.332,.219,.332)
+  return
+ }
+ jewel(g,o,0,0,0,.54,.275,.54)
+}
 export function specimen(o){
  let g=group(null),k=o.kind,c=o.gold?gold():mat(0x9c9290,.44,.55),rim=o.gold?mat(0xffdb57,.19,.7):mat(0x664536,.6,.18)
  if(k==='stone'){
@@ -255,18 +322,19 @@ export function specimen(o){
   for(let x of [-.78,.78])for(let z of [-.46,.46])cyl(g,rim,x,.075,z,.052,.052,.024,12)
   for(let z of [-.26,0,.26])box(g,c,0,.072,z,1.32,.024,.077,.012)
  }else if(k==='gem'){
-  const stone=mat(0x1777ef,.12,.46)
+  const stone=mat(o.mark?0x3933bb:0x1777ef,.12,.46)
+  if(o.mark)for(let n=0;n<3;n++)box(g,mat(0xabfaff,.08,.25),0,.465,0,.91,.017,.039,.007).rotation.y=n*pi/3
   cyl(g,stone,0,.22,0,.54,.9,.48,8);cyl(g,mat(0x185cc5,.19,.4),0,-.21,0,.89,.18,.39,8)
  }else if(k==='fossil'){
   let a=mesh(g,pebGeo(4,3),mat(0x80674c));a.scale.set(1,.35,.9)
   for(let i=0;i<42;i++){let b=i*.309,r=.085+i*.0146
-   const q=oval(g,0xf4cf8e,r*Math.cos(b),.35,r*Math.sin(b),r*.345,.06+r*.16,r*.21,10)
+   const q=oval(g,o.mark?(i%3===0?gold():brass()):0xf4cf8e,r*Math.cos(b),.35,r*Math.sin(b),r*.345,.06+r*.16,r*.21,10)
    q.rotation.y=-b
   }
  }else if(k==='cab'||k==='pendant'){
-  let a=oval(g,mineral(o.hue,o.seed,true),0,0,0,.77,.39,.77,36)
-  if(k==='pendant'){
-   a.scale.set(.54,.275,.54)
+  if(k==='cab')jewel(g,o,0,0,0,.77,.39,.77)
+  else setting(g,o)
+  if(k==='pendant'&&(!o.style||o.style==='clock')){
    const bronze=mat(0x9a5326,.36,.62)
    cyl(g,bronze,0,-.054,0,.775,.74,.156,54)
    for(let r of [.54,.594,.748])torus(g,r===.594?bronze:gold(),0,.037,0,r,.033).rotation.x=pi/2

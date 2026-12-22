@@ -14,7 +14,7 @@ p.on('console',msg=>{if(msg.type()==='error')errors.push(msg.text())})
 const wait=t=>p.waitForTimeout(t)
 const save=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('beachcombing.alchemist.v1')))
 const act=async k=>{await p.locator('button[data-act="'+k+'"]').first().click({timeout:6500});await wait(70)}
-const make=async k=>{await act(k);await p.waitForSelector('.desk:not(.busy)',{timeout:8000})}
+const make=async k=>{await act(k);if(k==='pendant')await act('assemble');else if(['hammer','gild','polish'].includes(k))await act('easy');await p.waitForSelector('.desk:not(.busy)',{timeout:8000})}
 const shot=async n=>{await wait(110);await p.screenshot({path:'shots/'+n+'.jpg',quality:92})}
 try{
  let s=M.reset(430);s.mode='desk';s.money=2500

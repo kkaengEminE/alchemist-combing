@@ -171,3 +171,52 @@ canvas#detail{position:static;width:100%;height:auto;max-height:30vh;object-fit:
  .thing{padding:5px 7px;gap:7px;font-size:13px}.guide{font-size:12px}
 }
 #prof{position:absolute;left:var(--gap);top:88px;white-space:pre;color:#ffeaca;background:#0d272cda;font-size:13px;line-height:1.75;border-radius:8px;border:1px solid #f7d49055;padding:11px 17px;font-variant-numeric:tabular-nums}
+
+/* The bench remains a single full-screen 3D view. These captions follow
+   the physical stands as the camera and viewport change. */
+.hands{position:absolute;inset:0;background:linear-gradient(#061516b3,transparent 27%,transparent 70%,#06151697)}
+.workhead,.workfoot{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:20px}
+.workhead{top:4.3vh;padding:15px 29px 15px 18px;border-radius:14px;border:1px solid #f4dc995c;background:linear-gradient(125deg,#0d2529f5,#193b3ded);width:max-content;max-width:90%;box-shadow:0 7px 40px #0003}
+.workhead h2{font:620 23px/1.3 var(--serif);color:var(--amber)}
+.workhead p,.caption p{margin-top:5px;font-size:15px;color:#fff9e3}
+.emboss{width:47px;height:47px;display:grid;place-items:center;border-radius:50%;border:1px solid #c6a56497;box-shadow:inset 0 0 0 4px #183338,inset 0 0 0 5px #dec68c45;color:var(--amber);flex:none}
+.workfoot{bottom:4vh;max-width:94%;width:max-content;min-width:min(710px,93%);padding:16px 21px;background:#102a2ef7;border-radius:14px;justify-content:space-between;gap:25px;border:1px solid #ffdc915e;box-shadow:0 4px 22px #09121166}
+.workfoot button{pointer-events:auto;padding:11px 16px;min-width:0;font-size:15px}
+.workfoot .minor{background:#25514e;border:1px solid #f0e2c249;color:#fef9e7}
+.workfoot .main{border-radius:8px}
+.jobstatus{flex:1;min-width:147px;font-size:15px;font-weight:550}
+.jobstatus>div{display:flex;justify-content:space-between;gap:10px}
+.jobstatus b{color:var(--amber);font-variant-numeric:tabular-nums}
+.track{margin-top:10px;background:#031316;height:7px;border-radius:6px;overflow:hidden}
+#progress{display:block;background:linear-gradient(90deg,#cc843a,#ffe3a3);width:100%;transform:scaleX(0);transform-origin:left}
+.pin{position:absolute;transform:translate(-50%,-15%);font-size:14px;color:#ffedc2;font-weight:600;padding:6px 14px;border-radius:40px;white-space:nowrap;background:#0e2528e3;border:1px solid #f5e4ab6b;box-shadow:0 3px 13px #0c110f52}
+.pin:has(button){padding:0;background:none;border:none}
+.nameplate{min-width:112px;background:#102a2ef5;padding:8px 19px;font-size:14px;border:1px solid #e0ceac6b;border-radius:6px}
+.nameplate.current,.nameplate:hover:enabled{color:#302513;background:#ffda8f;border-color:#ffebb3}
+.caption{max-width:435px;text-align:center}
+.caption h3{color:#ffdb94}.caption p{line-height:1.52;font-size:14px}
+.restoration{margin-top:13px;border-top:1px solid var(--line);padding-top:14px}
+.zones{display:flex;gap:10px}
+.zones div{flex:1;background:#06191873;padding:11px 15px;border-radius:8px;color:#ffdd99}
+.zones small{display:block;color:#ebeada;margin-top:5px}
+@media (max-width:910px),(max-height:660px){
+ .workfoot{bottom:2vh;padding:10px 12px;gap:11px}.workhead{top:2vh;padding:11px 19px;gap:12px}
+ .nameplate{font-size:13px;padding:5px 10px;min-width:80px}
+ .workhead h2,.caption h3{font-size:18px}.workhead p,.caption p,.workfoot button,.jobstatus{font-size:14px}
+ .workfoot button{padding:9px}.desk .store{padding:10px}
+}
+@media (max-width:660px){
+ .emboss,.desk header .location,.workfoot kbd{display:none}
+ .workhead{padding:11px 15px}.workfoot{max-width:98%;flex-wrap:wrap;gap:6px;bottom:1vh;justify-content:center}
+ .caption,.jobstatus{flex-basis:100%;order:-1}.caption p{font-size:12px}.nameplate{padding:5px;font-size:11px;min-width:0}
+ .desk header .right{width:100%;justify-content:center;flex-wrap:wrap}.desk .store{font-size:12px}
+ .zones div{padding:7px}.zones{font-size:13px}.pin{font-size:12px}
+}
+.pin.lit{color:#173033;background:#ffe0a0;box-shadow:0 0 14px #ffbe6044}
+@media(min-width:901px){
+ .dialog.book{max-width:min(94vw,1020px);line-height:1.48}
+ .book .log{grid-template-columns:.86fr 1.14fr;gap:26px}
+ .book .catalog{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .book .catalog span{padding:7px 2px}
+ .book .restoration p{font-size:14px;margin:6px 0 10px}
+}

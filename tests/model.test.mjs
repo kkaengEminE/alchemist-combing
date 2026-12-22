@@ -121,3 +121,60 @@ test('Legacy hand can be put down and retrieved on a new strand',()=>{
  assert.equal(M.take(s,dropped),'');assert.equal(s.rocks.length,1);assert.equal(s.held,null)
  assert.equal(M.take(s,dropped),'이미 주운 물건이에요.')
 })
+
+test('Manual recipes have unique inputs, retain their inclusion, and can move between bag and cabinet',()=>{
+ const s=M.practiceBench()
+ for(const [idx,key] of ['clock','moon','sun'].entries()){
+  const rock=s.rocks.at(-1)
+  const cab=M.work(s,rock,null,'polish')
+  assert.ok(cab.mark)
+  assert.equal(M.work(s,rock,null,'polish'),false)
+  assert.equal(M.work(s,null,cab,'pendant','unknown'),false)
+  const mark=cab.mark
+  const jewel=M.work(s,null,cab,'pendant',key)
+  assert.equal(jewel.style,key);assert.equal(jewel.mark,mark)
+  assert.equal(M.work(s,null,jewel,'pendant',key),false)
+  assert.equal(s.junk.filter(o=>o.kind==='resin').length,2-idx)
+  assert.equal(M.display(s,jewel.id,true),jewel)
+  assert.equal(M.sell(s,jewel.id),0)
+  assert.equal(M.display(s,jewel.id,true),false)
+ }
+ const saved=M.upgrade(JSON.parse(JSON.stringify(s)))
+ M.beach(saved)
+ assert.equal(saved.cabinet.length,3)
+ const ring=saved.cabinet[2]
+ const before=saved.money
+ assert.equal(M.display(saved,ring.id,false),ring)
+ assert.equal(M.sell(saved,ring.id),M.worth(ring))
+ assert.equal(saved.money,before+M.worth(ring))
+ assert.equal(M.sell(saved,ring.id),0)
+})
+test('Only new litter pickups restore the right stretch, restored upper shore stays clean next day',()=>{
+ const s=M.reset(104),world=M.shore(s)
+ const waste=world.filter(o=>M.litter(o)&&M.zone(o.x)===1).slice(0,4)
+ const screw=world.find(o=>o.kind==='screw')
+ M.take(s,screw);assert.deepEqual(s.tidy,[0,0,0])
+ for(const item of waste){
+  assert.equal(M.take(s,item),'');assert.ok(M.take(s,item))
+ }
+ assert.deepEqual(s.tidy,[0,4,0]);assert.deepEqual(s.restored,[0,1,0])
+ const rest=M.shore(s).filter(o=>o.kind!=='stone')
+ assert.deepEqual(rest,world.filter(o=>o.kind!=='stone'&&!s.picked.includes(o.id)))
+ M.beach(s)
+ const next=M.shore(s)
+ const tide=next.filter(o=>M.litter(o)&&M.zone(o.x)===1)
+ assert.ok(tide.length&&tide.every(o=>o.z<=1.8))
+ assert.ok(next.some(o=>o.kind==='plate'))
+ assert.deepEqual(M.upgrade(JSON.parse(JSON.stringify(s))).restored,[0,1,0])
+})
+test('Full inventory and old saves never lose displayed objects',()=>{
+ const s=M.practiceBench()
+ const item=M.work(s,s.rocks[1],null,'hammer')
+ assert.equal(item.mark,'royal');assert.ok(M.display(s,item.id,true))
+ while(M.used(s)<9)s.junk.push({kind:'pet',id:-M.used(s)})
+ assert.equal(M.display(s,item.id,false),false)
+ assert.equal(s.cabinet[0],item)
+ const {cabinet,tidy,restored,...old}=M.reset(80)
+ const migrated=M.upgrade(old)
+ assert.deepEqual(migrated.cabinet,[]);assert.deepEqual(migrated.tidy,[0,0,0]);assert.deepEqual(migrated.restored,[0,0,0])
+})
