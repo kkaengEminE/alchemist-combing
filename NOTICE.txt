@@ -1,0 +1,23 @@
+몽돌 연금술사 / The Beachcombing Alchemist
+3D 플레이 테스트 · 0.3.1
+
+Third-party assets (CC0 1.0)
+Ganges River Pebbles, diffuse and OpenGL normal 1K by Amal Kumar, Poly Haven
+https://polyhaven.com/a/ganges_river_pebbles
+Wood Table Large, diffuse 1K by Dimitrios Savva, Poly Haven
+https://polyhaven.com/a/wood_table_large
+https://polyhaven.com/license
+Waves Lapping a Pebbled Beach, apintofmild, Freesound #819474
+https://freesound.org/people/apintofmild/sounds/819474/
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Hand Models for Godot XR Tools by Miodrag Sejic (DigitalN8m4r3), CC0 1.0
+Source revision 6fc5361db295c12b5e51ee5b9fee09751a4458e7
+https://github.com/GodotVR/godot-xr-tools/tree/6fc5361db295c12b5e51ee5b9fee09751a4458e7/addons/godot-xr-tools/hands
+Hand-specific license and origin: assets/Hand-License.md and assets/Hand-About.md
+Files: model/hand_r.gltf, textures/caucasian_realistic_baseColor.png,
+textures/hands_normal.png, textures/hands_occlusionRoughnessMetallic.png
+Runtime adaptations include skin subdivision, grip fitting, poses, sleeve, rings and a temperature-responsive sun and wave marking.
+
+The bolt was modeled for this project in Sculta. The remaining objects, ocean, sky, animation and interaction sounds are made in code. No assets from the reference games are included.
+Three.js MIT license follows in the built HTML. See also THREE-LICENSE.txt in the source distribution.

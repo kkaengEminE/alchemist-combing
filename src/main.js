@@ -1,0 +1,471 @@
+import {makeView} from './view.js'
+import {audio,sound} from './audio.js'
+import {icon as I,emblem} from './icons.js'
+import {reset,beach,plastic,description,thrown,upgrade,goal,ready,things,shop,label,money,worth,used,stoneLimit,junkLimit,take,gild,power,sell,buy,test,work,deliver,rockNames} from './model.js'
+const $=s=>document.querySelector(s),app=$('#app'),extra=$('#extra'),note=$('#notice'),canvas=$('#world')
+const saveKey='beachcombing.alchemist.v1'
+function restore(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}}
+let s=upgrade(restore(saveKey)),resume=!!s
+if(!resume)s=reset()
+let opt={mute:false,quality:1,markers:true,look:true,...restore(saveKey+'.settings')}
+let peek,marketTab='trade',fallback=!canvas.requestPointerLock,report=false,frames=0,then=0,fps=0
+let v,stoneId,junkId,dialog='',mouse=null,toastTimeout,oldTime=performance.now(),time=0,activeHint='',step=0,failedStorage=false
+const rock=()=>s.rocks.find(o=>o.id===stoneId),junk=()=>s.junk.find(o=>o.id===junkId)
+function toast(txt,good=false,d=2400){
+ note.className=good?'show win':'show'
+ note.textContent=txt;clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>note.className='',d)
+}
+function save(){
+ try{
+  localStorage.setItem(saveKey+'.settings',JSON.stringify(opt))
+  if(v.mode!=='title'){
+   if(v.mode==='beach')s.pos=[v.a.x,v.a.z,v.a.yaw,v.a.pitch]
+   localStorage.setItem(saveKey,JSON.stringify(s));resume=true
+  }
+ }catch{
+  if(!failedStorage)toast('이 브라우저에서 자동 저장을 사용할 수 없어요.',false,5200)
+  failedStorage=true
+ }
+}
+const btn=(act,text,cls='',disabled=false,info='')=>'<button data-act="'+act+'" class="'+cls+'" '+(disabled?'disabled ':'')+(info?'title="'+info+'" aria-label="'+info+'"':'')+'>'+text+'</button>'
+const K=x=>'<kbd>'+x+'</kbd>'
+const ico=(act,i,txt)=>btn(act,I(i,20),'ico',false,txt)
+const pill=(i,txt)=>'<span class="flex counter">'+I(i,18)+txt+'</span>'
+const cash=()=>pill('coin',money(s.money))
+function title(end=false){
+ const line=end?'등대에 다시 불이 켜졌다.':resume?'지난 산책을 이어갈까요?':'파도에 씻긴 돌 하나가 아직 따뜻하다.'
+ return `<div id="intro" class="${end?'outro':''}">
+ <div class="title-content">${emblem}
+ <div class="kicker">${end?'THE LIGHT RETURNS':'THE BEACHCOMBING ALCHEMIST'}</div>
+ <h1>${end?'여울곶의 불빛':'몽돌 연금술사'}</h1>
+ <p>${end?'첫 배를 타고 온 노인이 등대를 올려다봤다.<br>“난 그 돌이 세상에 딱 하나뿐인 줄 알았지.”<br>파도가 발밑에 새 몽돌을 내려놓았다.':line}</p>
+ <div class="flex buttons">${btn(end?'continue':'start',(end?'계속 산책하기':resume?'이어하기':'해변으로')+I('arrow',21),'gold primary')}
+ ${end?'':btn('help',I('book')+' 산책 안내','ghost primary')}</div>
+ ${end?`<small>주운 고물 ${s.cleaned}개　 ·　던진 돌 ${s.tossed}개　 ·　판매한 황금 ${s.sold}개</small>`:resume?btn('restart','처음부터 시작','text-link'):''}
+ </div>
+ <div class="titlefoot">${I('sun')} 흑해 &nbsp; / &nbsp; 여울곶</div>
+ <div class="flex titleBtns">${ico('mute',opt.mute?'mute':'sound','파도 소리')}${ico('config','gear','환경 설정')}</div>
+ </div>`
+}
+function top(desk=false){
+ const header=desk?'여울 연구실':'여울곶 몽돌해변'
+ return `<header><div class="flex location"><span class="seal">${I(desk?'home':'sun',25)}</span><div><small>흑해 &nbsp; / &nbsp; ${s.day}일차</small><h2 id="place">${header}</h2></div></div>
+ <div class="flex right">${desk?btn('sleep',I('sun')+' 하루 쉬기','store'):btn('pack',I('stone',17)+s.rocks.length+' / '+stoneLimit(s)+'<i></i>'+I('bag',18)+used(s)+' / '+junkLimit(s)+K('I'),'packButton',false,'가방 열기')}
+ ${cash()}${ico('book','book','수첩과 의뢰')}${ico('config','gear','설정 및 조작법')}</div></header>`
+}
+function mission(){
+ const [title,line]=goal(s)
+ return btn('book',`<span class="flex">${I('tower',18)} ${title} </span><small>${line}</small>`,'mission')
+}
+function coast(){
+ const h=s.held
+ return top()+`<div id="aim"></div><output id="prof" hidden></output>
+ <div id="wander">
+ ${h?`<div class="handKeys flex">${btn('toss',K('E')+'던지기 · 길게 누르면 멀리','gesture')}${btn('bag',K('F')+'챙기기','gesture')}${btn('down',K('Q')+'제자리','gesture')}</div>`:btn('hold',K('E')+'<span id="target">발밑 살펴보기</span>','gesture prompt')}
+ <div class="guide" id="guide"></div>
+ </div>`
+}
+function pic(o){
+ if(o.kind==='stone')return '<b class="chip r'+o.hue+'"></b>'
+ const map={rope:'return',wood:'hammer',film:'bag',wrapper:'recycle',screw:'tool',pet:'recycle',resin:'recycle',plate:'gem',ring:'coin',gear:'gear',cab:'stone',pendant:'gem',gem:'gem',fossil:'eye',copper:'spark'}
+ return '<span class="smallIcon '+(o.gold?'yellow':'')+'">'+I(map[o.kind],21)+'</span>'
+}
+function shelf(o,isStone){
+ let sub=''
+ if(isStone)sub=o.tested?(o.power?'연금력 '+o.power:'식은 돌 · 0 C'):'미감정'
+ else sub=money(worth(o))+'  ·  '+things[o.kind].size+'칸'
+ return btn('select:'+o.id,pic(o)+'<span class="itemName">'+label(o)+'<small>'+sub+'</small></span>', 'item'+(o.id===(isStone?stoneId:junkId)?' selected':''))
+}
+function trays(st){
+ const list=st?s.rocks:s.junk,n=st?s.rocks.length:used(s),width=st?stoneLimit(s):junkLimit(s)
+ return `<aside class="tray ${st?'left':'right'}"><div class="flex trayHead">${I(st?'stone':'bag')} ${st?'돌':'고물'} 주머니 <span>${n} / ${width}</span></div><div class="traylist">
+ ${list.map(o=>shelf(o,st)).join('')||'<div class="empty">주머니가 비었어요.</div>'}</div></aside>`
+}
+function bench(){
+ const a=rock(),m=junk(),p=power(s,a),t=m?things[m.kind]:{},cost=t.cost
+ const cmds=[],support=[]
+ let line='',title=''
+ if(a&&!a.tested){
+  title=label(a)+'  ·  미감정'
+  line='해변에서 느낀 온기가 아직 남아 있을까요?'
+  cmds.push(btn('test',I('temp')+'돌 감정하기','gold'))
+ }else if(a?.power){
+  title='연금력 '+a.power+(p>a.power?'  ·  연결하면 '+p:'')
+  line=!m?'해변에서 금속을 가져오세요.':m.gold?'황금이 된 물건은 팔거나 세공할 수 있어요.':!cost?'금속을 선택하면 연금할 수 있어요.':label(m)+'에는 연금력 '+cost+'이 필요해요.'+(p<cost?'  '+(s.owned.link?'다른 돌도 감정해 보세요.':'더 강한 돌이나 연결대가 필요해요.'):'')
+  if(cost&&!m.gold)cmds.push(btn('gild',I('spark')+'황금으로 변환  −'+cost,'gold',p<cost))
+ }else if(a){
+  title='식은 돌  ·  0 C'
+  line=s.owned.scan?'투시 결과　'+(a.inside?things[a.inside].n:'속이 비어 있어요.'):'망치로 깨거나 연마기로 다듬을 수 있어요.'
+  if(s.owned.hammer)cmds.push(btn('hammer',I('hammer')+'깨기','cream'))
+  if(s.owned.polish)cmds.push(btn('polish',I('gem')+'연마','cream'))
+  if(!s.owned.hammer&&!s.owned.polish)line='닻별 상점에서 망치나 연마기를 구해 보세요.'
+  support.push(btn('discard','돌 내려놓기','minor'))
+ }else{
+  title=m?label(m):'아직은 빈 작업대'
+  line=m?(m.gold?'황금으로 변환했습니다.':t.cost?'돌의 연금력이 '+cost+' 필요해요.':'고물을 팔거나 도구로 가공해 보세요.'):'해변에 나가 몽돌과 금속을 주워 오세요.'
+ }
+ if(m){
+  if(plastic(m)&&s.owned.press)cmds.push(btn('press','수지로 압착','cream'))
+  if(m.kind==='cab'&&s.owned.polish){
+   if(s.junk.some(u=>u.kind==='resin'))cmds.push(btn('pendant','펜던트 제작','cream'))
+   else support.push('<span>펜던트 재료로 재생 수지가 필요해요.</span>')
+  }
+  if(m.gold&&!m.fine&&s.owned.forge)cmds.push(btn('forge','금세공','cream'))
+  if(m.gold||!a)support.push('<span>닻별 상점 매입가　'+money(worth(m))+'</span>')
+ }
+ if(ready(s)&&!s.lit)cmds.unshift(btn('gift',I('tower')+'반사판 기증','gold'))
+ return `<section class="bench"><h3>${title}</h3><span>${line}</span><div class="craft flex">${cmds.join('')}</div>${support.length?'<div class="support flex">'+support.join('')+'</div>':''}</section>`
+}
+function render(){
+ activeHint='';mouse=null;
+ const m=v.mode
+ if(m==='title'||m==='end')app.innerHTML=title(m==='end')
+ if(m==='beach')app.innerHTML=coast()
+ if(m==='desk'){
+  if(!rock())stoneId=s.rocks[0]?.id
+  if(!junk())junkId=s.junk[0]?.id
+  v.bindTable(rock(),junk())
+  app.innerHTML=top(true)+trays(true)+trays(false)+bench()+mission()+btn('back',K('R')+'일어서기','dark main back')
+ }
+ app.className=m+(m==='beach'&&quiet?' quiet':'')
+}
+function modal(name){
+ dialog=name;v.keys.clear();drag=null;cancelCharge();if(name)unlock()
+ 
+ if(!name){extra.innerHTML='';extra.className='';return}
+ note.className=''
+ let title='',inside=''
+ if(name==='shop'){
+  title='닻별 상점'
+  const sellItems=s.junk.map(m=>btn('trade:'+m.id,pic(m)+'<span>'+label(m)+'</span><strong>판매　'+money(worth(m))+'</strong>','tradeLine')).join('')
+  inside='<div class="tabs flex">'+btn('tab:trade','가져온 물건',marketTab==='trade'?'here':'')+btn('tab:tools','도구와 장비',marketTab==='tools'?'here':'')+'</div>'
+  inside+=marketTab==='trade'?'<div class="tradeList">'+(sellItems||'<p>팔 물건이 없군요. 물가에서 건진 밧줄도 받고, 저쪽 연구실에서 세공한 금이라면 후하게 쳐 드리지요.</p>')+'</div>':
+  '<div class="shops">'+Object.entries(shop).map(([k,[n,desc,price,i]])=>
+   btn('buy:'+k,I(i,25)+'<div>'+n+'<small>'+desc+'</small></div><b>'+(s.owned[k]?'보유 중':money(price))+'</b>','upgrade',s.owned[k]||s.money<price)).join('')+'</div>'
+ }else if(name==='pack'){
+  title='산책 가방'
+  const all=[...s.junk,...s.rocks]
+  const item=all.find(o=>o.id===peek)??all[0]
+  const list=(bag,header,n)=>'<h3>'+header+' <small>'+n+'</small></h3>'+ (bag.map(o=>btn('peek:'+o.id,pic(o)+label(o),'thing '+(o===item?'chosen':''))).join('')||'<p>비어 있음</p>')
+  const a=list(s.rocks,'몽돌',s.rocks.length+' / '+stoneLimit(s)),b=list(s.junk,'표류물',used(s)+' / '+junkLimit(s))
+  const desc=item?'<canvas id="detail" width="400" height="245"></canvas><h3>'+label(item)+'</h3><p>'+description(item)+'</p><small>'+(item.kind==='stone'?(item.tested?'연금력 '+item.power:'미감정'):things[item.kind].size+'칸　·　'+money(worth(item)))+'</small>':'<div class="bagEmpty">'+emblem+'<p>파도가 무얼 두고 갔을까.</p></div>'
+  inside='<div class="packLayout"><div class="bagList">'+a+b+'</div><div class="lore">'+desc+'</div></div>'
+ }else if(name==='help'){
+  title='산책 안내'
+  inside=`<p>등대가 꺼진 뒤, 여울곶에는 다른 세상의 물건이 떠밀려 온다. 옛 연금술사가 남긴 메모에는 한 줄이 적혀 있다.</p>
+  <blockquote>“그토록 찾아 헤맨 돌을, 나는 습관처럼 던져 버렸다.”</blockquote>
+  <ol><li>WASD로 걷고 마우스나 방향키로 발밑을 봐요. 몽돌에 시선을 두고 클릭이나 ${K('E')}로 들어 보세요. 손등에 문양이 어리더라도 햇살 때문일지 몰라요.</li>
+  <li>바다를 향해 마우스 왼쪽이나 ${K('E')}를 눌렀다 떼세요. 길게 누를수록 멀리 날아갑니다. ${K('F')} 또는 우클릭은 가방에 넣기, ${K('Q')}는 제자리, 휠로 돌을 돌려 봅니다.</li>
+  <li>물건을 집으면 바로 담겨요. ${K('I')}로 살펴보세요. 바다를 등지면 왼쪽에 구리 돔 연구실, 오른쪽에 줄무늬 상점이 보입니다. 연구실 안쪽 작업대나 상점 앞에서 ${K('E')}를 누르세요.</li>
+  <li>연구실에서 돌을 감정해 금속을 황금으로 바꾸고 상점에서 팔아 보세요. 연구실에서 하루 쉬면 새로운 표류물이 밀려옵니다.</li></ol>
+  <p class="keyguide">Shift 달리기　·　C 바다 보기　·　B 수첩　·　H 화면 표시　·　F3 성능　·　Esc 마우스 풀기 / 닫기<br>마우스가 풀리면 클릭으로 다시 둘러볼 수 있어요. 설정에서 드래그 조작도 고를 수 있어요.</p>`
+ }else if(name==='book'){
+  title='여울곶 수첩'
+  const goals=[[s.sold>0,'황금으로 만든 물건 1개 팔기'],[s.cleaned>=6,'해변 고물 6개 수거  ('+s.cleaned+'/6)'],[s.owned.scrap,'고물 주머니 확장'],[s.lit||ready(s),'황금 철판 만들기  (연금력 10)'],[s.lit,'등대에 반사판 기증']]
+  const coll=[...rockNames.map((n,i)=>['r'+i,n]),['warm','연금석'],['gold','첫 황금'],['resin','재생 수지'],['copper','구리'],['gem','사파이어'],['fossil','암모나이트'],['cab','연마석'],['pendant','펜던트'],['fine','금세공품']]
+  inside=`<div class="route">바다를 등지고 바라본 바닷길　　◀　여울 연구실　　 ·　　 닻별 상점　▶</div><div class="log"><div><h3>등대지기의 의뢰</h3><p>“평생 돌을 찾다 떠난 분이 여기 계셨어요. 불빛이 돌아오면 그분도 돌아올지 모르죠. 황금 반사판 한 장과 깨끗한 해변을 부탁해요.”</p>
+  ${goals.map(([ok,txt])=>'<p class="flex '+(ok?'done':'')+'">'+I(ok?'tick':'spark',16)+txt+'</p>').join('')}
+  <p>바다를 보고 오른쪽 물가에서 철판을 찾아보세요. 연구실에서 힘이 센 돌이나 연결대로 금을 입힐 수 있어요.</p></div>
+  <div><h3>발견 기록　${coll.filter(([k])=>s.found[k]).length} / ${coll.length}</h3>
+  <div class="catalog">${coll.map(([k,n])=>'<span class="'+(s.found[k]?'found':'')+'">'+n+'</span>').join('')}</div>
+  <p>던진 돌 ${s.tossed}개<br>황금 판매 ${s.sold}건</p></div></div>`
+ }else if(name==='config'){
+  title='환경 설정'
+  inside=`<div class="settings">${btn('mute',I(opt.mute?'mute':'sound')+'소리　'+(opt.mute?'꺼짐':'켜짐'),'option')}${btn('quality',I('eye')+'화질　'+(opt.quality?'높음':'절약'),'option')}${btn('markers',I('aim')+'선택 테두리　'+(opt.markers?'켜짐':'꺼짐'),'option')}${btn('look',I('aim')+'시선　'+(opt.look&&!fallback?'마우스':'드래그'),'option')}${btn('help',I('book')+'산책 안내','option')}
+  ${v.mode==='title'?'':btn('title',I('home')+'저장하고 타이틀로','option')}${btn('credit',I('sun')+'제작 정보','option')}</div>
+  <p class="keyguide">이 브라우저에 자동 저장됩니다. 다른 브라우저를 사용하거나 파일 위치를 바꾸면 저장한 기록이 보이지 않을 수 있어요.</p>`
+ }else if(name==='credit'){
+  title='제작 정보'
+  inside='<p>몽돌 연금술사 · 3D 시험판 0.3.1<br>우화 「버려진 마법의 돌」에서 출발한 여울곶 이야기</p><p>Ganges River Pebbles · Amal Kumar<br>Wood Table Large · Dimitrios Savva<br>Poly Haven / CC0</p><p>Waves Lapping a Pebbled Beach · apintofmild<br>Freesound #819474 / CC0</p><p>Hand Models for Godot XR Tools · Miodrag Sejic<br>손 모델과 피부 텍스처 / CC0</p><p>Three.js / MIT　·　Sculta</p>'
+ }else if(name==='gift'){
+  title='마지막 배가 올 시간'
+  inside='<p>황금 철판을 등대의 반사판으로 보낼까요? 철판 한 장이 작업대에서 사라지고, 등대에 불이 들어옵니다. 그 뒤에도 산책을 계속할 수 있어요.</p>'+btn('deliver','반사판 보내기','gold main')
+ }else if(name==='restart'){
+  title='다시 첫날로 돌아갈까요?'
+  inside='<p>지금까지 모은 돌과 수입, 연구실 장비를 지우고 다시 시작합니다.</p>'+btn('new','기록을 지우고 새로 시작','gold main')
+ }else if(name==='sellPlate'){
+  title='반사판으로 쓸 수 있는 철판이에요'
+  inside='<p>지금 팔면 등대에 보낼 황금 철판을 새로 만들어야 해요.</p>'+btn('sellYes',money(worth(junk()))+'에 판매','gold main')
+ }
+ extra.className='veil'
+ extra.innerHTML=`<article class="dialog ${name}" role="dialog" aria-modal="true"><div class="dialogTitle flex"><h2>${title}</h2>${name==='shop'?cash():''}${ico('close','close','닫기')}</div>${inside}</article>`
+ if(name==='pack'&&$('#detail')){const all=[...s.junk,...s.rocks];v.inspect($('#detail'),all.find(o=>o.id===peek)??all[0])}
+}
+function changed(){render();save()}
+function setScene(x){
+ if(v.mode==='beach')v.settle(s)
+ modal('');note.className='';v.mode=x;
+ if(x!=='beach')unlock()
+ audio(!opt.mute,x==='desk')
+ if(x==='beach'){v.season(s);if(s.held)v.pick(s.held,1.6);lock()}
+ render();save()
+}
+function grab(o){
+ if(!o||s.held||dialog||v.mode!=='beach')return
+ if(o.kind==='stone'){
+  s.held=o;v.pick(o);sound('pickup')
+ }else{
+  const msg=take(s,o)
+  if(msg){toast(msg+(o.kind==='plate'&&!s.owned.scrap?' 상점에서 주머니를 키워 보세요.':''));return}
+  peek=o.id;v.remove(o);sound(things[o.kind].cost?'metal':'pickup');toast(label(o)+'  +1　·　I 가방',true,1200)
+ }
+ changed()
+}
+function doCraft(act,a,m){
+ if(!a&&['test','gild','hammer','polish'].includes(act))return
+ if(['hammer','polish'].includes(act)&&used(s)>=junkLimit(s))return toast('고물 주머니에 한 칸을 비워 주세요.')
+ app.classList.add('busy')
+ const info={test:'온기를 확인하고 있어요',gild:'금속에 돌을 대는 중',hammer:'결을 따라 쪼개는 중',polish:'표면을 다듬는 중',press:'수지로 압착하는 중',forge:'물결무늬를 새기는 중',pendant:'수지에 돌을 끼우는 중'}
+ $('.bench').innerHTML='<h3>'+info[act]+'</h3><div class="bar"></div>'
+ const duration=act==='test'?.78:act==='hammer'?.89:1.04
+ setTimeout(()=>sound(act==='gild'||act==='forge'?'gold':act==='hammer'||act==='press'?act:'metal'),duration*430)
+ v.animate(act,duration,()=>{
+  if(act==='test'){
+   test(s,a);sound(a.power?'warm':'cold')
+   toast(a.power?'온기가 남았어요.  연금력 '+a.power:'차갑게 식었어요.  연금력 0',!!a.power)
+  }else if(act==='gild'){
+   if(gild(s,a,m))toast(label(m)+' 완성  ·  '+money(worth(m)),true)
+  }else{
+   let result=work(s,a,m,act)
+   if(result===true)toast('돌가루만 남았어요.')
+   else if(result){junkId=result.id;toast(label(result)+'  ·  '+money(worth(result)),true)}
+  }
+  changed()
+ })
+}
+function action(str,strength=0){
+ if(!v||v.busy||!str)return
+ const [k,val]=str.split(':'),a=rock(),m=junk()
+ if(k==='close'){if(dialog==='sellPlate'){modal('shop');return}modal('');lock();return}
+ if(['pack','book','help','credit','config','gift','restart'].includes(k)){
+  sound('ui');modal(k);return
+ }
+ if(k==='mute'||k==='quality'||k==='markers'||k==='look'){
+  if(k==='look'&&fallback)opt.look=false
+  opt[k]=+!opt[k];if(k==='look')fallback=!canvas.requestPointerLock;if(k==='quality')v.quality(opt.quality);audio(!opt.mute,v.mode==='desk');changed();if(dialog)modal(dialog);return
+ }
+ if(k==='new'||k==='start'){
+  if(k==='new'){s=reset();quiet=false;peek=undefined;stoneId=junkId=undefined}
+  setScene(s.mode);return
+ }
+ if(k==='title'){v.settle(s);save();setScene('title');return}
+ if(k==='continue'){beach(s);setScene('beach');return}
+ if(k==='deliver'&&deliver(s)){
+  s.mode='desk';setScene('end');sound('end');return
+ }
+ if(k==='peek'){peek=+val;const y=$('.bagList').scrollTop;modal('pack');$('.bagList').scrollTop=y;return}
+ if(k==='tab'){marketTab=val;modal('shop');sound('ui');return}
+ if(k==='sleep'&&v.mode==='desk'){beach(s);setScene('beach');return}
+ if(k==='buy'&&dialog==='shop'){
+  if(buy(s,val)){
+   sound('coin');const y=$('.dialog').scrollTop;changed();modal('shop');$('.dialog').scrollTop=y
+   toast(shop[val][0]+' 구입',true)
+  }
+  return
+ }
+ if((k==='trade'&&dialog==='shop')||(k==='sellYes'&&dialog==='sellPlate')){
+  if(k==='trade')junkId=+val
+  const m=junk()
+  if(!m)return
+  if(k==='trade'&&m.kind==='plate'&&m.gold&&!s.lit){modal('sellPlate');return}
+  const n=sell(s,m.id)
+  sound('coin');changed();modal('shop');toast(label(m)+' 판매  +'+money(n),true)
+  return
+ }
+ if(dialog)return
+ if(v.mode==='beach'){
+  if(k==='hold'&&!s.held){
+   if(v.selected)return grab(v.selected)
+   if(v.place==='shop'){marketTab=s.junk.length?'trade':'tools';modal('shop');return}
+   if(v.place==='desk'){s.pos=[v.a.x,v.a.z,v.a.yaw,v.a.pitch];s.mode='desk';setScene('desk');return}
+   return
+  }
+  if(!s.held)return
+  if(k==='bag'){
+   const held=s.held,msg=take(s,held)
+   if(msg)return toast(msg)
+   cancelCharge();v.release();peek=held.id;toast(label(held)+'  ·  돌 주머니에 보관',true,1100);sound('pickup')
+  }else if(k==='toss'||k==='down'){
+   if(k==='toss'){thrown(s,s.held);sound('toss')}
+   v.release(k==='down',k==='toss',strength);s.held=null;cancelCharge()
+  }else return
+  changed()
+ }else if(v.mode==='desk'){
+  if(k==='back'){s.mode='beach';setScene('beach');return}
+  if(k==='select'){
+   if(s.rocks.some(o=>o.id===+val))stoneId=+val
+   else junkId=+val
+   sound('pickup')
+  }else if(k==='discard')work(s,a,m,'discard')
+  else if(['test','gild','hammer','polish','press','pendant','forge'].includes(k)){doCraft(k,a,m);return}
+  changed()
+ }
+}
+const locked=()=>document.pointerLockElement===canvas
+let charge=null,drag=null,quiet=false
+function cancelCharge(){charge=null;v?.wind(0)}
+function startCharge(which){
+ if(charge||!s.held||dialog||v.mode!=='beach')return
+ charge={which,at:performance.now(),clock:time}
+}
+function amount(){
+ if(!charge)return 0
+ return Math.min(1,Math.max(0,(Math.max((performance.now()-charge.at)/1000,time-charge.clock)-.1)/1.04))
+}
+function releaseCharge(which){
+ if(charge?.which!==which)return
+ const strength=amount()
+ if(!dialog&&s.held&&v.mode==='beach')action('toss',strength)
+ cancelCharge()
+}
+function lock(){
+ if(locked()||!opt.look||fallback||dialog||v.mode!=='beach'||!canvas.requestPointerLock)return
+ try{canvas.requestPointerLock()?.catch(()=>{fallback=!locked()})}catch{fallback=true}
+}
+function unlock(){if(locked())document.exitPointerLock()}
+function inputs(){
+ document.addEventListener('pointerlockerror',()=>{fallback=true})
+ document.addEventListener('pointerlockchange',()=>{
+  mouse=drag=null
+  if(!locked()){v.keys.clear();cancelCharge()}
+  else if(dialog||v.mode!=='beach')unlock()
+ })
+ document.addEventListener('click',e=>{
+  const b=e.target.closest('button')
+  if(b){
+   if(dialog&&!extra.contains(b))return
+   b.blur()
+   if(b.dataset.act!=='toss'||e.detail===0)action(b.dataset.act)
+  }else if(e.target===extra)action('close')
+ })
+ document.addEventListener('pointerdown',e=>{
+  if(dialog||v.busy)return
+  const act=e.target.closest('[data-act]')?.dataset.act
+  if(e.button===0&&act==='toss'){startCharge('mouse');return}
+  if(e.target!==canvas)return
+  if(e.button===2&&s.held&&v.mode==='beach'){action('bag');return}
+  if(e.button!==0)return
+  if(v.mode==='beach'&&locked()){
+   if(s.held)startCharge('mouse')
+   else action('hold')
+   return
+  }
+  if(v.mode==='beach'&&opt.look&&!fallback&&canvas.requestPointerLock&&e.pointerType==='mouse'){
+   lock()
+   // A click after leaving pointer lock only recaptures the view.
+   return
+  }
+  drag={x:e.clientX,y:e.clientY,l:0}
+  if(v.mode==='beach'&&s.held)startCharge('drag')
+  canvas.setPointerCapture(e.pointerId)
+ })
+ document.addEventListener('mousemove',e=>{
+  if(dialog||!locked()||v.mode!=='beach')return
+  if(Math.abs(e.movementX)>innerWidth*.8||Math.abs(e.movementY)>innerHeight*.8)return
+  v.rotate(e.movementX,e.movementY)
+ })
+ document.addEventListener('pointermove',e=>{
+  if(dialog||locked())return
+  if(drag){
+   const dx=e.clientX-drag.x,dy=e.clientY-drag.y
+   drag.l+=Math.hypot(dx,dy);drag.x=e.clientX;drag.y=e.clientY
+   if(drag.l>4){if(charge?.which==='drag')cancelCharge();v.rotate(dx,dy)}
+   mouse=null
+  }else mouse=(!opt.look||fallback)&&e.target===canvas?[e.clientX,e.clientY]:null
+ })
+ document.addEventListener('pointerup',e=>{
+  if(e.button===0)releaseCharge('mouse')
+  if(!drag)return
+  if(!dialog&&drag.l<6&&v.mode==='beach'&&s.held)releaseCharge('drag')
+  else if(!dialog&&drag.l<6&&v.mode==='beach'&&!s.held){
+   const o=v.hit(e.clientX,e.clientY)
+   if(o)grab(o)
+   else if(v.place)action('hold')
+  }
+  drag=null
+ })
+ document.addEventListener('pointercancel',()=>{drag=null;v.keys.clear();cancelCharge()})
+ canvas.addEventListener('contextmenu',e=>e.preventDefault())
+ canvas.addEventListener('wheel',e=>{if(s.held&&!dialog){e.preventDefault();v.spin(e.deltaY*.006)}},{passive:false})
+ addEventListener('keydown',e=>{
+  if(e.metaKey||e.altKey||e.ctrlKey||v.busy)return
+  const c=e.code
+  if(c==='Escape'&&!e.repeat){if(locked())unlock();else action(dialog?'close':'config');return}
+  if(c==='Tab'&&v.mode==='beach')e.preventDefault()
+  if(e.repeat)return
+  if(dialog){
+   if((dialog==='pack'&&(c==='KeyI'||c==='Tab'))||(dialog==='book'&&c==='KeyB'))action('close')
+   return
+  }
+  if(['KeyA','KeyD','KeyW','KeyS','ArrowUp','ArrowRight','ArrowLeft','ArrowDown','ShiftLeft','ShiftRight'].includes(c)){
+   e.preventDefault();v.keys.add(c);mouse=null;return
+  }
+  if(c==='KeyB'&&['desk','beach'].includes(v.mode))action('book')
+  if(v.mode==='beach'){
+   if(c==='KeyE'){e.preventDefault();if(s.held)startCharge('e');else action('hold');return}
+   if(c==='KeyC')v.resetLook()
+   if(c==='F3'){e.preventDefault();report=!report;then=performance.now()/1000;frames=fps=0}
+   if(c==='KeyH'){quiet=!quiet;app.classList.toggle('quiet',quiet)}
+   const cmd={KeyQ:'down',KeyF:'bag',KeyI:'pack',Tab:'pack',KeyR:'hold'}
+   if(cmd[c]&&(c!=='KeyR'||v.place)){e.preventDefault();action(cmd[c])}
+  }else if(v.mode==='desk'&&c==='KeyR')action('back')
+  else if(c==='Enter'&&v.mode==='title'&&document.activeElement.tagName!=='BUTTON')action('start')
+ })
+ addEventListener('keyup',e=>{v.keys.delete(e.code);if(e.code==='KeyE')releaseCharge('e')})
+ addEventListener('blur',()=>{drag=null;v.keys.clear();cancelCharge();save()})
+ addEventListener('pagehide',()=>{v.settle(s);save()})
+ document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){audio(false);save()}
+  else if(!opt.mute&&v.mode!=='title')audio(true,s.mode==='desk')
+ })
+}
+function hud({selected:q,place,walking}){
+ const {x,z}=v.a
+ const prof=$('#prof')
+ prof.hidden=!report
+ if(report){
+  const n=v.stats
+  frames++
+  const moment=performance.now()/1000
+  if(moment-then>.55){fps=Math.round(frames/(moment-then));frames=0;then=moment}
+  prof.dataset.stats=JSON.stringify(n)
+  prof.textContent='표층 '+n.surface.toLocaleString('ko-KR')+'개　 ·　 원경 이미지 '+n.imageDraws+'/'+n.images+'구역\n3D 몽돌 '+n.active+'개　 ·　 '+n.draws+'회 묶음 렌더링\n3D 돌 삼각형 '+n.triangles.toLocaleString('ko-KR')+'개　 ·　 '+(fps||'…')+' FPS'
+ }
+ const loc=z<.55?'물가':z<8.19?'여울곶 몽돌해변':z>13.4?'여울 연구실':place==='shop'?'닻별 상점':'여울 바닷길'
+ if($('#place').textContent!==loc)$('#place').textContent=loc
+ const aiming=locked()||(opt.look&&!fallback)||!mouse
+ $('#aim').hidden=!!s.held||!aiming||!opt.markers
+ let hint=charge?'손을 놓으면 던집니다':s.held?'마우스 휠로 돌려 보기':place==='desk'?'감정과 연금술':place==='shop'?'표류물 매입과 도구 판매':
+ z>13.2?'안쪽 작업대에 다가가세요':z>=8.19?'구리 돔은 연구실　·　줄무늬 차양은 상점':
+ !locked()&&opt.look&&!fallback?'클릭으로 둘러보기　·　방향키 시선　·　I 가방':
+ s.tossed+s.cleaned+s.rocks.length<3?'WASD 걷기　·　'+(locked()?'마우스':'드래그')+'로 둘러보기　·　B 수첩':''
+ if(hint!==$('#guide').textContent)$('#guide').textContent=hint
+ if(!s.held){
+  const info=q?label(q)+(q.kind==='stone'?' 집기':' 줍기'):place==='desk'?'작업대 사용':place==='shop'?'상점 둘러보기':z<8.19?'발밑 살펴보기':''
+  if(activeHint!==info||!info){
+   activeHint=info;$('#target').textContent=info
+   const button=$('#target').parentElement
+   button.disabled=!q&&!place
+   button.hidden=!info||(!place&&!q&&s.tossed+s.cleaned+s.rocks.length>2)
+  }
+ }
+ if(walking&&time-step>(v.keys.has('ShiftLeft')?.29:.394)){sound('walk');step=time}
+}
+function loop(now){
+ let delta=Math.max(0,(now-oldTime)/1000),dt=Math.min(.11,delta);oldTime=now
+ if(!document.hidden){
+  time+=Math.min(.37,delta)
+  if(charge)v.wind(amount())
+  let data=v.render(s,time,dt,mouse,!!dialog,sound,opt.markers&&!quiet)
+  if(v.mode==='beach'&&!dialog)hud(data)
+ }
+ requestAnimationFrame(loop)
+}
+app.innerHTML='<div class="loading">'+emblem+'<p>여울곶으로 가는 중</p></div>'
+makeView(canvas).then(view=>{
+ v=view;v.season(s);v.saveOnLand(save);v.quality(opt.quality)
+ render();inputs();requestAnimationFrame(loop)
+}).catch(error=>{
+ console.error(error)
+ app.innerHTML='<div class="loading">3D 화면을 열지 못했습니다. 하드웨어 가속을 켠 최신 Chrome 또는 Safari에서 열어 주세요.</div>'
+})

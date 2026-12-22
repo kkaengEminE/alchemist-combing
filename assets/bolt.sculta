@@ -1,0 +1,4 @@
+# Corrosion and gold finish are controlled by the game.
+shaft = cyl(.167,1.18,segs=24, z0=-.69) | bevel("sharp",.02,2)
+head = cyl(.32,.215,segs=6,z0=.47) | bevel("sharp",.023,2) | cut(box(.46,.064,.13,at=(0,0,.68))) | cut(box(.064,.365,.13,at=(0,0,.68)))
+ridge = thread(.157,.214,.109,9) | align(z,min,-.655)
