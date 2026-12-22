@@ -4,7 +4,7 @@ const topics={
  gild:['황금 입히기','왼쪽 돌을 집어 금속에 대고 문지르세요.','금속'],
  polish:['물 연마','왼쪽 돌을 오른쪽 회전판에 대고 천천히 움직이세요.','회전판'],
  hammer:['결 따라 쪼개기','돌을 드래그해 돌려 보고, 표면을 세 번 두드리세요.',''],
- design:['장신구 세공','원하는 디자인을 골라 보세요. 완성할 때 재생 수지 한 개를 씁니다.'],
+ design:['장신구 세공','연마석에 더할 재료와 완성 가격을 확인하세요.'],
  exhibit:['여울 진열장','진열품을 골라 드래그하면 돌려 볼 수 있어요.']
 }
 export function atelier(btn,job){
@@ -14,15 +14,15 @@ export function atelier(btn,job){
  let center='',bottom=''
  if(items){
   const design=k==='design',o=items[index]
-  for(let n=0;n<(design?3:maxDisplay);n++){
+  for(let n=0;n<(design?items.length:maxDisplay);n++){
    const item=items[n]
    const caption=item?(design?designs[item.style][0]:label(item)):'빈 자리'
    center+=pin(n,btn('focus:'+n,caption,'nameplate'+(n===index&&item?' current':''),!item))
   }
   const title=o?label(o)+'　·　'+money(worth(o)):'진열할 표본을 가져오세요'
-  const detail=o?(design?designs[o.style][1]:description(o)):'연마한 돌, 보석, 화석, 장신구를 고물 주머니에서 골라 진열할 수 있어요.'
+  const detail=o?(design?o.plan.cost+(o.plan.needs?' · '+o.plan.needs:''):description(o)):'연마한 돌, 보석, 화석, 장신구를 고물 주머니에서 골라 진열할 수 있어요.'
   bottom='<div class="caption"><h3>'+title+'</h3><p>'+detail+'</p></div>'
-  if(o)bottom+=btn(design?'assemble':'withdraw',I(design?'gem':'bag')+(design?'이 디자인으로 제작':'주머니에 담기'),'gold main')
+  if(o)bottom+=btn(design?'assemble':'withdraw',I(design?'gem':'bag')+(design?(o.plan.ok?'이 디자인으로 제작':'준비 필요'):'주머니에 담기'),'gold main',design&&!o.plan.ok)
  }else{
   center=pin('rock',k==='hammer'?'눌러서 두드리기':'집어서 옮기기')
   if(k!=='hammer')center+=pin('target',to)

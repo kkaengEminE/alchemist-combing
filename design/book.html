@@ -62,6 +62,7 @@ td:last-child,th:last-child{padding-right:2px}
 .case{border-bottom:1px solid var(--hair);padding:15px 0;display:grid;grid-template-columns:94px auto;gap:15px;font-size:17px;line-height:1.5}
 .case:first-child{padding-top:0}
 .case b{color:var(--sea);font-size:18px}
+[data-label="WORKSHOP"] .tall :is(th,td){padding-block:6px}
 .smallbody p{font-size:17.5px;line-height:1.57}
 kbd{font:600 15px Arial;display:inline-block;border:1px solid #82a4a0;color:var(--ink);padding:4px 7px;min-width:27px;border-radius:5px;text-align:center}
 blockquote{font-size:28px;line-height:1.58;letter-spacing:-.027em}
@@ -87,7 +88,7 @@ blockquote{font-size:28px;line-height:1.58;letter-spacing:-.027em}
 </style></head><body>
 <section class="cover" data-title="몽돌 연금술사">
 <img class="bigimg" src="pics/coast.jpg"><div class="veil"></div>
-<header><b> YEOUL &nbsp; / &nbsp; GAME DESIGN</b><div>기획안 &nbsp;·&nbsp; 3D 시제품 0.4.0</div></header>
+<header><b> YEOUL &nbsp; / &nbsp; GAME DESIGN</b><div>기획안 &nbsp;·&nbsp; 3D 시제품 0.5.0</div></header>
 <div class="content"><div class="eyebrow">ALCHEMIST COMBING</div><h1>몽돌 연금술사</h1>
 <p>돌을 던지려던 손이 잠깐 멈췄다.<br>방금 그 돌, 조금 따뜻하지 않았나?</p></div>
 <footer>흑해 여울곶 &nbsp; · &nbsp; 1인칭 비치코밍과 연금술 <span>PC &nbsp; / &nbsp; STEAM &nbsp; 출시 구상</span></footer></section>
@@ -168,14 +169,14 @@ blockquote{font-size:28px;line-height:1.58;letter-spacing:-.027em}
 <figure><img src="pics/bench.jpg"><figcaption>돌을 왼쪽, 금속을 오른쪽에 놓는다. 드래그하면 양쪽을 돌려 볼 수 있다.</figcaption></figure>
 <div class="smallbody"><div class="eyebrow">WORKBENCH</div>
 <h3>힘을 어디에 쓸까?</h3>
-<p>연금력 5짜리 돌로 톱니바퀴를 만들면 1이 남는다. 나사까지 바꾸면 합계 770 C. 나사 다섯 개는 600 C다. 큰 금속은 자리를 많이 차지하는 대신 같은 힘으로 더 많이 번다.</p>
+<p>연금력 5짜리 돌로 톱니바퀴를 만들면 1이 남는다. 나사까지 바꾸면 합계 620 C. 나사 다섯 개는 600 C다. 톱니와 나사 조합은 주머니 한 칸도 아낀다.</p>
 <div class="cut"><h3>작은 돌도 끝까지 쓴다</h3>
 <p>힘이 모자라면 작업을 시작하지 않는다. 연결대를 사면 선택한 돌부터 쓰고 다른 감정된 돌에서 부족분만 가져온다. 두 돌의 5와 5를 모아 철판 한 장을 만들 수 있다.</p></div></div></div>
-<table class="nums" style="margin-top:18px"><tr><th>금속</th><th>고물 칸</th><th>필요 연금력</th><th>그대로 판매</th><th>황금 판매</th><th>금세공 후</th></tr>
-<tr><td>나사</td><td>1</td><td>1</td><td>8 C</td><td>120 C</td><td>180 C</td></tr>
-<tr><td>쇠고리</td><td>2</td><td>2</td><td>16 C</td><td>280 C</td><td>420 C</td></tr>
-<tr><td>톱니바퀴</td><td>3</td><td>4</td><td>30 C</td><td>650 C</td><td>975 C</td></tr>
-<tr><td>철판 30 cm</td><td>6</td><td>10</td><td>70 C</td><td>1,950 C</td><td>2,925 C</td></tr></table>
+<table class="nums" style="margin-top:18px"><tr><th>금속</th><th>고물 칸</th><th>필요 연금력</th><th>그대로 판매</th><th>황금 판매</th><th>금세공 / 금조각 후</th></tr>
+<tr><td>나사</td><td>1</td><td>1</td><td>8 C</td><td>120 C</td><td>150 / 180 C</td></tr>
+<tr><td>쇠고리</td><td>2</td><td>2</td><td>16 C</td><td>240 C</td><td>300 / 360 C</td></tr>
+<tr><td>톱니바퀴</td><td>3</td><td>4</td><td>30 C</td><td>500 C</td><td>625 / 750 C</td></tr>
+<tr><td>철판 30 cm</td><td>6</td><td>10</td><td>70 C</td><td>1,200 C</td><td>1,500 / 1,800 C</td></tr></table>
 <small style="margin-top:10px">C는 게임 화폐다. 금속의 부피와 무게감을 반영해 품목별로 매입가를 정했다. 실제 금 시세와는 무관하다.</small>
 </section>
 <section data-title="비치코밍과 가공" data-label="SECOND CHANCES">
@@ -185,31 +186,61 @@ blockquote{font-size:28px;line-height:1.58;letter-spacing:-.027em}
 <div><img src="pics/pet.jpg"><h4>01　물빛 병</h4><p>상점에 팔면 12 C. 네 병을 팔면 압착기를 살 수 있다. 다음부터는 모아 두는 편이 좋다.</p></div>
 <div><img src="pics/resin.jpg"><h4>02　재생 수지</h4><p>한 병을 압착하면 수지 한 개가 된다. 38 C에 팔거나 연마한 몽돌에 쓸 재료로 남긴다.</p></div>
 <div><img src="pics/pendant.jpg"><h4>03　태엽 펜던트</h4><p>연마석 35 C와 수지 38 C를 합쳐 145 C에 판다. 따로 팔 때보다 72 C를 더 받는다.</p></div>
-<div><img src="pics/fossil.jpg"><h4>04　암모나이트</h4><p>표면 대신 속을 보려면 망치가 필요하다. 발견한 화석은 닻별 상점에 260 C를 받고 넘긴다.</p></div>
+<div><img src="pics/fossil.jpg"><h4>04　암모나이트</h4><p>표면 대신 속을 보려면 망치가 필요하다. 화석은 일반 매입 260 C, 표본상 325 C, 오늘의 주문이면 390 C다.</p></div>
 </div>
 <div class="grid cut"><div class="smallbody"><h3>망치로 깰 때의 손익</h3><p>일반 돌 안에는 구리 30%, 사파이어 9%, 화석 7%가 들어 있다. 54%는 돌가루뿐이다. 구리는 28 C에 팔거나 연금력 1로 금으로 바꾼다.</p></div>
-<div class="smallbody"><h3>실패해도 즐길 거리</h3><p>사파이어는 상점에 360 C에 팔 수 있다. 연마석은 펜던트, 브로치, 반지 중 하나로 만든다. 표본과 장신구는 연구실에 여섯 점까지 진열한다.</p></div></div>
+<div class="smallbody"><h3>실패해도 즐길 거리</h3><p>표본상은 사파이어와 화석, 희귀 연마석을 기본가의 125%에 산다. 주문에 맞는 한 점은 150%를 준다. 연구실에 여섯 점까지 진열할 수 있다.</p></div></div>
 </section>
 <section data-title="장비와 선택" data-label="UPGRADES">
 <h2>첫 120 C를 어디에 쓸까?</h2>
 <p class="lead">바로 철판을 노리면 고물 주머니를, 매번 확실하게 벌려면 압착기를, 돌 속이 궁금하면 망치를 산다.</p>
 <div class="grid mt" style="grid-template-columns:1.6fr 1fr">
-<div><table><tr><th>시제품의 장비</th><th>가격</th><th>달라지는 행동</th></tr>
+<div><table><tr><th>초반 장비</th><th>가격</th><th>달라지는 행동</th></tr>
 <tr><td>재활용 압착기</td><td>48 C</td><td>이방의 포장재 두 개를 더 가공하면 본전을 뽑는다.</td></tr>
 <tr><td>지질 망치</td><td>80 C</td><td>돌을 돌려 보고 세 번 두드려 속을 확인한다.</td></tr>
 <tr><td>호박석 반지</td><td>95 C</td><td>손등의 빛이 약 0.7초 더 일찍 차오른다.</td></tr>
 <tr><td>고물 주머니</td><td>110 C</td><td>5칸 → 9칸. 철판과 톱니를 함께 담는다.</td></tr>
 <tr><td>연마기</td><td>135 C</td><td>몽돌을 갈고 수지로 장신구를 만든다.</td></tr>
 <tr><td>돌 주머니</td><td>150 C</td><td>5개 → 8개. 찬 돌도 더 가져온다.</td></tr>
-<tr><td>연금 연결대</td><td>240 C</td><td>여러 돌의 힘을 모아 큰 금속에 쓴다.</td></tr>
-<tr><td>금세공 도구</td><td>390 C</td><td>금빛 무늬를 새겨 판매가를 50% 올린다.</td></tr>
+<tr><td>연금 연결대</td><td>280 C</td><td>여러 돌의 힘을 모아 큰 금속에 쓴다.</td></tr>
+<tr><td>금세공 도구</td><td>380 C</td><td>금빛 무늬를 새겨 판매가를 25% 올린다.</td></tr>
 <tr><td>황동 투시경</td><td>460 C</td><td>식은 돌을 깨기 전에 내용물을 읽는다.</td></tr>
 </table></div>
-<div class="smallbody"><div class="eyebrow">BALANCE NOTE</div><h3>한 장에 상점이 끝나는 문제</h3>
-<p>장비 아홉 개를 전부 사면 1,708 C다. 황금 철판 한 장이 1,950 C이므로 두 번째 산책에 모든 도구를 사 버릴 수 있다. 시제품은 결말을 빨리 볼 수 있도록 이 값을 유지했다.</p>
-<div class="cut"><h3>정식판의 해결책</h3><p>초반 해안은 나사와 쇠고리 위주로 꾸린다. 철판은 마지막 방파제에서 발견하고, 고급 설비는 돈과 함께 수지나 구리 부품을 요구한다.</p>
-<p>첫 세공에는 손으로 새긴 흔적이 남는다. 반복 주문은 같은 틀로 일괄 처리해 값비싼 도구를 산 만큼 수고를 덜어 준다.</p></div>
+<div class="smallbody"><div class="eyebrow">BALANCE NOTE</div><h3>철판 한 장을 팔았다면</h3>
+<p>황금 철판 한 장은 1,200 C다. 그 돈으로 금세공 도구와 인발기를 구입하면 200 C가 남는다. 장비와 시설 20건을 모두 구입하려면 7,378 C가 필요하다.</p>
+<div class="cut"><h3>다음 산책에 달라지는 것</h3><p>고물 주머니는 5칸에서 9칸, 12칸, 16칸으로 커진다. 돌 주머니는 5개에서 8개, 11개, 15개까지 늘어난다.</p>
+<p>이중 압착기의 맑은 수지는 20 C, 정밀 연마기로 다듬은 돌은 35 C를 더 받는다. 무늬와 두 재료의 추가 가치는 장신구에도 한 번씩 반영된다.</p></div>
 </div></div>
+</section>
+<section data-title="공방 성장과 장부" data-label="GUILD">
+<h2>물건을 팔 때마다 길드에 이름이 알려진다</h2>
+<div class="grid" style="grid-template-columns:1.14fr 1fr;gap:32px">
+<div><figure><img src="pics/guild.jpg" style="height:300px"><figcaption>황금 나사와 쇠고리를 팔아 세공사가 됐다. 360 C로 연구실을 늘리고도 망치를 살 수 있다.</figcaption></figure></div>
+<div class="smallbody"><h3>가방을 사도 등급은 유지된다</h3><p>승급 기준은 처음부터 지금까지 판 물건의 총액이다. 동전 표시를 누르면 오늘의 매출, 장비에 쓴 돈과 다음 등급까지 남은 금액을 확인할 수 있다.</p>
+<table class="tall" style="margin-top:16px"><tr><th>등급</th><th>누적 판매액</th><th>주요 품목</th></tr>
+<tr><td>견습생</td><td>0 C</td><td>압착기 · 망치 · 주머니 Ⅰ</td></tr>
+<tr><td>세공사</td><td>300 C</td><td>연결대 · 증축 · 금세공</td></tr>
+<tr><td>장인</td><td>1,200 C</td><td>인발기 · 정밀 연마기</td></tr>
+<tr><td>명장</td><td>3,600 C</td><td>금조각 끌 · 시계 선반</td></tr></table></div></div>
+<div class="grid cut smallbody"><div><h3>첫 가방의 수입을 비교했다</h3><p>각각 5,000회씩 돌 다섯 개를 감정했다. 나사와 쇠고리를 그 순서대로 연금하고 물빛 병과 바람 가죽도 한 개씩 팔았다. 기본 장비로 모두 같은 짐을 가져온 상황이다.</p></div>
+<div><table class="nums tall"><tr><th>선택 방식</th><th>살핀 돌</th><th>평균 수입</th><th>황금 판매율</th></tr>
+<tr><td>처음 다섯 개</td><td>5개</td><td>163.7 C</td><td>59.7%</td></tr>
+<tr><td>문양을 보고 선택</td><td>16.9개</td><td>307.1 C</td><td>95.7%</td></tr></table>
+<small style="margin-top:9px">모의 실험에서 문양 강도 0.35 이상을 골랐다. 황금 판매율은 한 개 이상 팔아 본 비율이다. 실제 플레이 시간은 측정하지 않았다.</small></div></div>
+</section>
+<section class="ink" data-title="연구실과 장신구" data-label="WORKSHOP">
+<h2>금실 한 타래가 시계 속으로</h2>
+<div class="grid" style="gap:30px">
+<figure><img src="pics/room.jpg" style="height:277px;object-fit:contain;background:#0b262d"><figcaption>세 자리에 가구를 바꿔 놓아도 서랍 속 물건은 그대로 남는다.</figcaption></figure>
+<figure><img src="pics/design.jpg" style="height:277px;object-fit:contain;background:#0b262d"><figcaption>돌의 무늬가 살아 있는 장신구 여섯 가지와 예상 매입가를 살펴본다.</figcaption></figure></div>
+<div class="grid cut smallbody"><div><h3>연구실을 넓히고 재료를 모은다</h3>
+<p>증축비 260 C로 서랍 8칸을 얻는다. 명장은 580 C에 20칸으로 넓힐 수 있다. 철판을 맡기면 주머니 여섯 칸이 빈다.</p>
+<p>장인은 금세공 도구와 인발기(620 C)로 황금 나사나 황금 구리를 금실로 뽑는다. 한 타래를 200 C에 팔거나 명장의 시계 선반(980 C)에서 회중시계를 만든다.</p></div>
+<div><h3>연마석과 수지에 무엇을 더할까?</h3><table class="tall"><tr><th>장신구</th><th>추가 재료</th><th>기본가</th></tr>
+<tr><td>펜던트 · 브로치 · 반지</td><td>없음</td><td>145 C</td></tr>
+<tr><td>물방울 귀걸이</td><td>쇠고리</td><td>235 C</td></tr>
+<tr><td>별길 나침반</td><td>금실</td><td>490 C</td></tr>
+<tr><td>조수 회중시계</td><td>금실과 톱니바퀴</td><td>760 C</td></tr></table></div></div>
 </section>
 <section data-title="여울곶과 사람들" data-label="THE COAST">
 <h2>낚싯배가 들르지 않는 마을</h2>
@@ -238,7 +269,7 @@ blockquote{font-size:28px;line-height:1.58;letter-spacing:-.027em}
 <p>등대에 불이 들어온다. 첫 배에서 내린 노인이 금빛을 올려다본다.</p>
 </div></div>
 <blockquote class="cut" style="color:#ffdb9a">“난 그 돌이 세상에 딱 하나뿐인 줄 알았지.”</blockquote>
-<div class="grid mt smallbody"><div><h3>엔딩 뒤에도 계속 걷는다</h3><p>기증한 철판만 사라진다. 돈과 도구, 나머지 물건은 남는다. 다음 날에도 불이 켜진 등대를 보며 수첩의 23개 발견 기록을 채울 수 있다.</p></div>
+<div class="grid mt smallbody"><div><h3>엔딩 뒤에도 계속 걷는다</h3><p>기증한 철판만 사라진다. 돈과 도구, 나머지 물건은 남는다. 다음 날에도 불이 켜진 등대를 보며 수첩의 27개 발견 기록을 채울 수 있다.</p></div>
 <div><h3>정식판의 마지막 손동작</h3><p>노인이 내미는 평범한 몽돌을 받는다. 던지면 물수제비를 함께 뜨고, 간직하면 창가에 날짜가 새겨진다. 어느 쪽도 기록이나 수집을 막지 않는다.</p></div></div>
 </section>
 <section data-title="비슷한 Steam 게임" data-label="REFERENCES">
@@ -271,7 +302,7 @@ blockquote{font-size:28px;line-height:1.58;letter-spacing:-.027em}
 <section data-title="3D 연출과 무료 에셋" data-label="ART &amp; AUDIO">
 <h2>파도는 멀리서, 작은 소리는 손 가까이서</h2>
 <div class="grid" style="grid-template-columns:1fr 1.04fr;gap:38px">
-<div><figure><img src="pics/design.jpg" style="height:283px"><figcaption>같은 연마석을 펜던트, 브로치, 반지에 넣어 보고 하나를 고른다.</figcaption></figure>
+<div><figure><img src="pics/design.jpg" style="height:283px;object-fit:contain;background:#0b262d"><figcaption>같은 연마석으로 만들 수 있는 여섯 가지 장신구를 비교한다.</figcaption></figure>
 <div class="cut smallbody"><h3>시간이 지나도 편안한 화면</h3><p>손등의 빛은 느리게 번진다. 햇볕에 데워진 돌에도 반응한다. 연금력은 감정해야 알 수 있다.</p>
 <p>설정에서 걷기 흔들림을 끌 수 있다. 정식판에서는 자막과 손등 문양의 대비도 조절할 수 있게 한다.</p></div></div>
 <div class="smallbody">
@@ -288,8 +319,8 @@ blockquote{font-size:28px;line-height:1.58;letter-spacing:-.027em}
 <div class="grid" style="grid-template-columns:1fr 1.14fr;gap:45px">
 <div class="smallbody">
 <div class="eyebrow">NOW　 /　 현재 시제품</div>
-<p>파일 하나를 열면 Three.js로 만든 3D 게임이 실행된다. 몽돌 선별, 힘을 조절하는 던지기, 두 주머니, 감정, 금속 변환, 판매, 도구 9개와 등대 결말까지 연결했다.</p>
-<p>타이틀 설정의 공방 체험에서는 준비된 재료로 바로 가공한다. 본편과 체험 기록은 분리했다. 간편 가공도 선택할 수 있다.</p>
+<p>파일 하나를 열면 Three.js로 만든 3D 게임이 실행된다. 몽돌 선별, 힘을 조절하는 던지기, 두 주머니, 감정, 금속 변환, 판매, 장비와 시설 20건와 등대 결말까지 연결했다.</p>
+<p>타이틀 설정에서 성장 체험으로 첫 승급을, 공방 체험으로 고급 제작을 시험한다. 두 체험 모두 본편과 기록을 분리했다.</p>
 <div class="cut"><h3>공방에서 직접 해볼 일</h3>
 <p><b>금속.</b> 돌을 잡아 금속에 대면 닿은 점에서 금빛이 퍼지게 한다. 손을 떼면 진행이 멈추고, 완성할 때만 힘을 차감한다.</p>
 <p><b>파쇄.</b> 돌을 돌려 보고 표면을 세 번 두드린다. 균열이 벌어지면서 단면과 안에 든 표본이 보인다.</p>
@@ -329,7 +360,7 @@ const sections=[...document.querySelectorAll('section')]
 sections.slice(1).forEach((el,i)=>{
  const num=String(i+2).padStart(2,'0')
  el.insertAdjacentHTML('afterbegin','<header><div class="index"><i></i> 몽돌 연금술사 &nbsp; / &nbsp; '+el.dataset.title+'</div><b>'+el.dataset.label+'</b></header>')
- el.insertAdjacentHTML('beforeend','<footer>ALCHEMIST COMBING <span>게임 기획 &nbsp; · &nbsp; 0.4.0</span><b>'+num+' / '+sections.length+'</b></footer>')
+ el.insertAdjacentHTML('beforeend','<footer>ALCHEMIST COMBING <span>게임 기획 &nbsp; · &nbsp; 0.5.0</span><b>'+num+' / '+sections.length+'</b></footer>')
 })
 </script>
 </body></html>

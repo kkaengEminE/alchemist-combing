@@ -21,13 +21,13 @@ test('First sale, bag, reserve clean shore and final reflector',()=>{
  M.test(s,items[14])
  assert.ok(!M.gild(s,o[0],items[15]));assert.equal(o[0].power,1)
  assert.ok(M.gild(s,items[14],items[15]))
- assert.equal(M.worth(items[15]),1950);assert.ok(M.ready(s))
+ assert.equal(M.worth(items[15]),1200);assert.ok(M.ready(s))
  assert.ok(M.deliver(s));assert.ok(!M.deliver(s));M.beach(s)
  assert.ok(s.lit);assert.equal(s.day,3);assert.equal(s.junk.length,2)
 })
 test('Fool’s warmth, cracking or polishing, PET processing',()=>{
  const [s,o]=beach()
- s.money=1200
+ s.money=s.revenue=1200
  for(let k of ['hammer','press','polish','scan'])M.buy(s,k)
  for(let i of [2,3,4,10])M.take(s,o[i])
  for(let i of [2,4,10])M.test(s,o[i])
@@ -39,13 +39,13 @@ test('Fool’s warmth, cracking or polishing, PET processing',()=>{
  assert.equal(M.worth(M.work(s,null,a,'pendant')),145);assert.equal(s.junk.length,3)
 })
 test('Linked stones consume only what a job requires. Unexamined stones are excluded.',()=>{
- const [s,o]=beach();s.money=1100
+ const [s,o]=beach();s.money=s.revenue=1100
  for(let i of [0,5,7,9])M.take(s,o[i])
  M.test(s,o[0]);M.test(s,o[5]);M.buy(s,'link')
  assert.equal(M.power(s,o[0]),3);assert.ok(!M.gild(s,o[0],o[9]))
  M.test(s,o[7]);assert.ok(M.gild(s,o[0],o[9]));assert.equal(o[0].power+o[5].power+o[7].power,4)
  assert.ok(!M.gild(s,o[7],o[9]))
- M.buy(s,'forge');assert.equal(M.worth(M.work(s,null,o[9],'forge')),975)
+ M.buy(s,'forge');assert.equal(M.worth(M.work(s,null,o[9],'forge')),625)
 })
 test('Five rock capacity, retained inventory, unique positions, deterministic saves and quest solvability',()=>{
  const [s,o]=beach()
@@ -110,7 +110,7 @@ test('Litter descriptions, press feedstock and existing saves',()=>{
  }
  const old={...s,version:1,mode:'desk'}
  const n=M.upgrade(old)
- assert.equal(n.junk.length,5);assert.equal(n.mode,'desk');assert.equal(n.version,2)
+ assert.equal(n.junk.length,5);assert.equal(n.mode,'desk');assert.equal(n.version,3)
 })
 
 test('Legacy hand can be put down and retrieved on a new strand',()=>{
@@ -171,7 +171,7 @@ test('Full inventory and old saves never lose displayed objects',()=>{
  const s=M.practiceBench()
  const item=M.work(s,s.rocks[1],null,'hammer')
  assert.equal(item.mark,'royal');assert.ok(M.display(s,item.id,true))
- while(M.used(s)<9)s.junk.push({kind:'pet',id:-M.used(s)})
+ while(M.used(s)<M.junkLimit(s))s.junk.push({kind:'pet',id:-M.used(s)})
  assert.equal(M.display(s,item.id,false),false)
  assert.equal(s.cabinet[0],item)
  const {cabinet,tidy,restored,...old}=M.reset(80)

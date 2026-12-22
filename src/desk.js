@@ -61,7 +61,8 @@ export function tableScene(){
  box(p,0x774633,0,.024,0,3.46,.07,2.04,.035)
  mesh(p,new T.PlaneGeometry(3.414,1.992),pad(),0,.061,0).rotation.x=-pi/2
  for(let x of [-1.61,1.61])for(let z of [-.906,.906])cyl(p,brass(),x,.077,z,.029,.032,.025)
- for(let i=0;i<5;i++)jar(p,.48+i*.355,-1.56-.15*cos(i*2),[.65,.81,1.14,.78,.97][i],[0x407465,0xb16c39,0x396065,0x793f32,0xc47a45][i])
+ const supplies=group(s)
+ for(let i=0;i<5;i++)jar(supplies,.48+i*.355,-1.56-.15*cos(i*2),[.65,.81,1.14,.78,.97][i],[0x407465,0xb16c39,0x396065,0x793f32,0xc47a45][i])
  const base=mat(0x234740,.42,.28)
  cyl(p,base,-1.78,.078,-1.46,.423,.451,.14)
  cyl(p,brass(),-1.78,.163,-1.46,.226,.37,.063)
@@ -72,11 +73,11 @@ export function tableScene(){
  cyl(lamp,brass(),0,-.149,0,.421,.425,.034)
  oval(lamp,flat(0xffe6ad),0,-.184,0,.374,.083,.374)
  const glow=new T.PointLight(0xffc27a,3.2,5.4,1.55);glow.position.set(-.991,.889,-.988);s.add(glow)
- const tool=mallet(p);tool.rotation.set(-pi/2,0,.99);tool.position.set(-.48,.13,-1.45)
+ const tool=mallet(supplies);tool.rotation.set(-pi/2,0,.99);tool.position.set(-.48,.13,-1.45)
  for(let i=0;i<3;i++)stick(p,i===2?brass():0x928477,[1.83+i*.102,.093,-.25],[1.792+i*.15,.09,.74],.031,.019)
  for(let i=0;i<4;i++)box(p,0xe2d2aa,-2.044,.07+i*.031,-.16,.853,.03,1.186).rotation.y=.43+i*.056
  for(let i=0;i<6;i++)torus(p,brass(),-1.51+i*.16,.087,1.34+.21*sin(i*3.56),.084,.02).rotation.x=pi/2
- batches(p)
+ batches(p);batches(supplies)
  const active=group(s),hammer=mallet(s);batches(hammer);hammer.visible=false
- return {s,cam,active,hammer}
+ return {s,cam,active,hammer,supplies}
 }

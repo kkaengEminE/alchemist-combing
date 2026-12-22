@@ -1,3 +1,4 @@
+import {furnishings,preview} from './fittings.js'
 import * as T from 'three'
 import {group,mesh,mat,flat,oval,torus,pi,V,textures,specimen,shade,pebGeo,loadMaps,brass} from './objects.js'
 import {createHand} from './hand.js'
@@ -15,6 +16,7 @@ export async function makeView(el){
  renderer.autoClear=false
  await loadMaps(renderer)
  const land=beachScene(),desk=tableScene(),cam=new T.PerspectiveCamera(62,1,.024,220)
+ const furnish=furnishings(land.s,desk)
  const hand=await createHand(),strand=bed(land.s)
  const tools=studio(desk),wildlife=returningLife(land.s)
  let walkSway=true
@@ -34,7 +36,7 @@ export async function makeView(el){
  }
  addEventListener('resize',resize);resize()
  function season(s){
-  strand.rebuild(s);land.refreshShadow()
+  furnish(s);strand.rebuild(s);land.refreshShadow()
   ;[a.x,a.z,a.yaw=0,a.pitch=.73]=s.pos
   if(!open(a.x,a.z)){a.x=0;a.z=2.53}
   swivel=0;spin=0;wind=0;anim=null;glance=null
@@ -138,7 +140,7 @@ export async function makeView(el){
  }
  function animate(action,duration,fn){
   if(fly)return
-  const gold=action==='gild'||action==='forge',impact=action==='hammer',subject=gold||['press','pendant'].includes(action)?metal:stone
+  const gold=action==='gild'||action==='forge'||action==='draw',impact=action==='hammer',subject=gold||['press','pendant'].includes(action)?metal:stone
   const sparks=group(desk.s,subject?.base.position.x||0,.29,0)
   const r=rng(399),fragments=[]
   const finish={value:-1.2},changes=[]
@@ -193,7 +195,8 @@ export async function makeView(el){
     if(p>0)stone.obj.scale.setScalar(.358*max(0,1-p*6))
    }else if(subject){
     subject.obj.rotation.y+=6.28*ease(b)*2.0
-    if(action==='press')subject.obj.scale.y=.358*(1-.87*ease(b))
+    if(action==='draw')subject.obj.scale.set(.358+.246*sin(b*pi),.358*(1-.76*ease(b)),.358*(1-.72*ease(b)))
+    else if(action==='press')subject.obj.scale.y=.358*(1-.87*ease(b))
     else subject.base.position.y+=.226*sin(b*pi)
    }
    if(p>0){
@@ -283,7 +286,10 @@ export async function makeView(el){
   s.background=new T.Color(0x16363a);s.environment=textures.env;s.environmentIntensity=.7
   const key=new T.DirectionalLight(0xffecc2,2.23)
   key.position.set(-1.2,3,2);s.add(key,new T.HemisphereLight(0xfff0dd,0x749797,1.54))
-  const prop=specimen(o);prop.rotation.set(.24,-.26,.06);s.add(prop)
+  const rack=o.kind==='furniture',prop=rack?preview(o.s,o.slot):specimen(o)
+  if(rack){c.position.set(0,1.501,3.173);c.lookAt(0,0,0)}
+  else prop.rotation.set(.24,-.26,.06)
+  s.add(prop)
   if(o.kind==='screw')prop.scale.setScalar(.87)
   let pixel=renderer.getPixelRatio()
   const w=Math.min(renderer.domElement.width/pixel,renderer.domElement.height*canvas.width/canvas.height/pixel,canvas.width)
@@ -293,7 +299,7 @@ export async function makeView(el){
   ctx.drawImage(el,0,el.height-h*pixel,w*pixel,h*pixel,0,0,canvas.width,canvas.height)
   renderer.setViewport(0,0,innerWidth,innerHeight)
  }
- return {stats:strand.stats,tools,refreshShadow:land.refreshShadow,sway:b=>{walkSway=b},keys,a,inspect,season,pick,release,remove,bindTable,animate,render,rotate,resize,settle,
+ return {stats:strand.stats,tools,furnish,refreshShadow:land.refreshShadow,sway:b=>{walkSway=b},keys,a,inspect,season,pick,release,remove,bindTable,animate,render,rotate,resize,settle,
    get mode(){return mode},set mode(m){mode=m;keys.clear()},
    get busy(){return !!fly},get selected(){return selected?.o},get place(){return door(a)},
    hit:(x,y)=>strand.aim(cam,x,y)?.o,quality:q=>{quality=q;resize()},

@@ -229,6 +229,56 @@ function jewel(p,o,x,y,z,w,h,d){
 }
 function setting(g,o){
  const silver=mat(0xcddedb,.21,.72),navy=mat(0x123346,.34,.44),amber=gold()
+ if(o.style==='drop'){
+  for(const dir of [-1,1]){
+   const e=group(g,dir*.428,0,0)
+   e.rotation.y=dir*-.16
+   torus(e,silver,0,.04,-.49,.246,.042).rotation.x=pi/2
+   for(const t of [-.24,-.067,.102])torus(e,amber,0,.062,t,.106,.028).rotation.x=t<-.1||t>0?pi/2:0
+   const halo=torus(e,amber,0,.1,.417,.31,.044)
+   halo.rotation.x=pi/2;halo.scale.y=1.21
+   jewel(e,o,0,.096,.417,.291,.18,.35)
+   oval(e,silver,0,.12,.842,.067)
+  }
+  return
+ }
+ if(o.style==='compass'||o.style==='watch'){
+  const clock=o.style==='watch'
+  cyl(g,brass(),0,-.07,0,.764,.7,.2,64)
+  cyl(g,clock?mat(0xffedbc,.53):navy,0,.033,0,.71,.71,.036,56)
+  for(const r of [.53,.725])torus(g,amber,0,.066,0,r,r>.7?.048:.014).rotation.x=pi/2
+  torus(g,amber,0,0,-.894,.146,.039).rotation.x=pi/2
+  box(g,brass(),0,0,-.761,.138,.144,.17,.021)
+  for(let i=0;i<48;i++){
+   const t=i*pi/24,l=!(i%(clock?4:6))
+   box(g,clock?navy:amber,.626*Math.sin(t),.064,.626*Math.cos(t),l?.043:.015,.021,l?.145:.054).rotation.y=t
+  }
+  if(clock){
+   for(const side of [-1,1]){
+    const wheel=group(g,side*.286,.072,.134)
+    cyl(wheel,navy,0,0,0,.212,.212,.029)
+    torus(wheel,brass(),0,.028,0,.146,.034).rotation.x=pi/2
+    for(let i=0;i<12;i++){
+     const a=i*pi/6
+     box(wheel,brass(),.177*Math.cos(a),.021,.177*Math.sin(a),.062,.04,.053).rotation.y=-a
+    }
+    oval(wheel,amber,0,.05,0,.049)
+   }
+   jewel(g,o,0,.117,-.287,.17,.114,.17)
+   for(let a of [-1.18,.655]){
+    stick(g,navy,[0,.161,0],[.513*Math.sin(a),.16,-.513*Math.cos(a)],.052,.006)
+   }
+   oval(g,amber,0,.171,0,.079)
+  }else{
+   for(let i=0;i<8;i++){
+    const t=i*pi/4,d=i%2?.415:.59
+    stick(g,i%2?silver:i===4?mat(0xd45438,.24,.34):amber,[0,.131,0],[d*Math.sin(t),.13,d*Math.cos(t)],.122,.007,4)
+   }
+   torus(g,brass(),0,.176,0,.222,.031).rotation.x=pi/2
+   jewel(g,o,0,.187,0,.205,.139,.205)
+  }
+  return
+ }
  if(o.style==='sun'){
   const base=group(g,0,-.06,0);base.rotation.x=.65
   for(const x of [-.056,.056])torus(base,amber,0,0,x,.57,.062,56)
@@ -353,11 +403,21 @@ export function specimen(o){
   }
  }else if(k==='copper'){
   let a=mesh(g,pebGeo(20,0),mat(0xd97942,.3,.68));a.scale.set(.8,.55,.8)
+ }else if(k==='wire'){
+  cyl(g,mat(0x593827),0,0,0,.376,.376,.94)
+  for(const y of [-.457,.457]){
+   cyl(g,brass(),0,y,0,.612,.612,.087)
+   torus(g,gold(),0,y*1.1,0,.459,.023).rotation.x=pi/2
+   cyl(g,0x372d29,0,y*1.1,0,.152,.152,.012)
+  }
+  for(let i=-6;i<=6;i++)torus(g,gold(),0,i*.061,0,.493,.041,36).rotation.x=pi/2+.042*Math.sin(i)
+  stick(g,gold(),[.381,0,.312],[.81,-.386,.621],.026)
  }else if(k==='resin'){
   for(let i=0;i<3;i++)box(g,mat(i===1?0x157787:0x4dbfab,.27,.2),0,.176*(i-1),0,1.38,.195,.97,.052).rotation.y=i*.23
  }
  if(o.fine){
-  for(let i=-1;i<2;i++)torus(g,mat(0xffef8d,.05,.9),i*.22,.17,0,.14,.026).rotation.x=pi/2
+  const steps=o.engraved?2:1
+  for(let i=-steps;i<=steps;i++)torus(g,mat(0xffef8d,.05,.9),i*.22,.17,0,.14,.026).rotation.x=pi/2
  }
  const outer=group(null);outer.add(g);return outer
 }

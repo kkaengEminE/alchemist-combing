@@ -98,12 +98,12 @@ export function studio(desk){
   job={action,index,done,amount:0,drag:null,impact:null,hits:0,cool:0,active:false,pins:[],items:[],dust:[],timer:0}
   const j=job
   if(gallery(action)){
-   for(let i=0;i<(action==='design'?3:6);i++){
-    const x=((i%3)-1)*1.08,z=action==='design'?0:i<3?-.492:.452
+   for(let i=0;i<6;i++){
+    const x=((i%3)-1)*1.08,z=i<3?-.492:.452
     const ring=stand(world,x,z,i===index),base=group(world,x,.321,z)
     if(items[i]){
      const obj=specimen(items[i])
-     obj.rotation.x=.41;obj.scale.setScalar(action==='design'?.352:.286)
+     obj.rotation.x=.41;obj.scale.setScalar(action==='design'?.298:.286)
      base.add(obj)
     }
     j.items.push({base,ring})

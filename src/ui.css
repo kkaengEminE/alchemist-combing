@@ -220,3 +220,73 @@ canvas#detail{position:static;width:100%;height:auto;max-height:30vh;object-fit:
  .book .catalog span{padding:7px 2px}
  .book .restoration p{font-size:14px;margin:6px 0 10px}
 }
+
+/* Quayside exchange, guild ledger and workshop storage */
+.purse:hover,.callout:hover{color:var(--amber);border-color:#ffda90a3}
+.guild{display:flex;align-items:center;gap:17px;border-radius:10px;padding:13px 18px 13px 14px;margin-bottom:17px;background:linear-gradient(100deg,#114649,#1b4349 65%,#284548);border:1px solid #9ec7af38}
+.badge{color:#ffda8f;height:47px;flex:0 0 47px;border-radius:100%;border:1px solid #f2c27c;outline:1px solid #e1c38770;outline-offset:-5px;display:grid;place-items:center;background:#133338}
+.standing{flex:1;font-size:13px;font-weight:510;color:var(--soft);font-variant-numeric:tabular-nums}
+.standing>div:first-child,.totals,.milestone,.commission{display:flex;align-items:center;gap:14px}
+.standing strong{font:600 18px/1.3 var(--serif);color:#ffdf9e}.standing span:last-child{margin-left:auto}
+.standing b,.ledger h3,.totals b,.plans span,.commission b,.lockers h3{color:var(--amber)}
+.gauge{height:5px;background:#0c252b;border-radius:9px;margin-top:10px;overflow:hidden}
+.gauge i{display:block;height:100%;background:linear-gradient(90deg,#c48c48,#ffe1a0)}
+.dialog.shop{width:min(92vw,900px);max-width:none;display:flex;flex-direction:column;padding-bottom:24px}
+.shop>:not(.stockList){flex:none}
+.shop .dialogTitle,.storage .dialogTitle,.layout .dialogTitle,.ledger .dialogTitle{margin-bottom:16px;padding-bottom:12px}
+.shop .tabs,.storage .tabs,.layout .tabs{margin-bottom:12px;gap:26px}
+.shop .tabs button{font-size:15px}.shop p,.storage p,.layout p,.ledger p{font-size:14px;color:var(--soft);margin:2px 0 14px}
+.stockList,.lockers section>div{overflow:auto;scrollbar-width:thin;scrollbar-color:#fed99069 transparent;overscroll-behavior:contain}
+.stockList{min-height:min(94px,16vh);padding:2px 5px 2px 0}
+.tradeLine{justify-content:flex-start;text-align:left;white-space:normal;min-height:58px;line-height:1.48}
+.tradeLine strong{white-space:nowrap}
+.tradeLine.priority{border-color:#eabc70a3;background:#d4a74e15}
+.tradeLine small,.lockerLine small{font-weight:450;font-size:12px;display:block;color:#adddcc;margin-top:3px}
+.commission{border:1px solid #ffdb8726;background:#f5be6010;color:#ffdfa0;padding:12px 16px;margin-bottom:10px;border-radius:8px;font-size:14px}
+.commission span{margin-left:auto;color:#fff4da;font-size:13px}
+.callout{color:#a0e4d1;justify-content:flex-start;font-size:14px;white-space:normal;text-align:left;margin-bottom:14px}
+.shop .marketEmpty{padding:16px 0;font:17px/1.8 var(--serif);color:#e8dcbd}
+.shop .upgrade{padding:13px;gap:11px;align-items:flex-start;line-height:1.44}
+.upgrade b{text-align:right;align-self:center}.upgrade b small{white-space:normal;font-size:12px;color:#ffdfaf}
+.upgrade.bought b{display:flex;align-items:center;gap:5px;color:#a5ebd0}.upgrade.bought b svg{color:#a5ebd0}
+.upgrade:disabled{opacity:.87}.upgrade.bought{opacity:.67}.upgrade.future small{color:#d5e0dc}
+.upgrade.future svg{color:#b9ccc7}
+.ledger h3{font:600 18px/1.6 var(--serif);margin:20px 0 10px}
+.totals{justify-content:space-between;margin:0 0 16px;font-size:14px}.totals b{margin-left:5px}
+.milestone{color:#d6e3da;font-size:14px;padding:7px 0;border-bottom:1px solid #f8e2be1a}
+.milestone.now{color:#ffde97}.milestone span{min-width:82px}.milestone b{min-width:50px}
+.plans,.lockers{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.plans>div,.lockers section{border:1px solid #ebd9b235;border-radius:8px;padding:10px 13px;background:#0c272c6b;font-size:14px}
+.plans span{float:right}.plans small,.lockers small,.layout small{display:block;color:var(--soft);font-size:13px}
+.storage,.layout{max-width:min(92vw,825px)}.lockers{margin-bottom:0}
+.lockers section>div{max-height:42vh;margin-top:9px}
+.lockerLine{display:flex;width:100%;text-align:left;justify-content:flex-start;font-size:14px;padding:9px 8px 9px 2px;white-space:normal;line-height:1.35;border-top:1px solid #e1dcb71c}
+.lockerLine>svg{margin-left:auto;color:var(--amber)}.lockers section:last-child .lockerLine>svg{transform:rotate(180deg)}
+.lockerLine:hover,.furnish button:hover,.spots button:hover{background:#ffdf9814}
+canvas#furnishing{position:static;width:100%;height:auto;cursor:default;border:1px solid #f5e0ab35;border-radius:9px}
+.spots{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:8px}
+.spots button,.furnish button{padding:8px 11px;font-size:14px;white-space:normal;border-radius:7px;border:1px solid #eddea242}
+.spots button.chosen{color:#182b32;background:#ffda94}
+.furnish{margin:19px 0 10px;display:flex;gap:7px;flex-wrap:wrap}
+.furnish button.chosen{border-color:#efc785;color:#ffda97;background:#ffda8912}
+.tray .itemName,.thing{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:1050px),(max-height:680px){
+ .dialog.shop{max-height:94vh;padding:16px 20px}
+ .shop .guild{padding:9px 13px;margin-bottom:8px}.shop .dialogTitle{margin-bottom:10px;padding-bottom:9px}
+ .shop .tabs{margin-bottom:8px}.shop .upgrade{padding:10px}
+ .desk .store,.desk .counter{padding:0 10px;gap:6px;font-size:13px}
+}
+@media(max-width:940px){
+ .desk .location{display:none}.desk header .right{margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
+ .desk .store svg{display:none}
+}
+@media(max-width:640px){
+ .standing>div:first-child,.commission,.totals{flex-wrap:wrap;gap:6px 10px}
+ .commission span,.standing span:last-child{margin-left:0}.shop .tabs{gap:13px}
+ .shop .tabs button{font-size:13px}.shop .guild{gap:10px}
+ .tradeList,.plans{grid-template-columns:1fr}.tradeList p{grid-column:auto}
+ .milestone{gap:7px;font-size:12px}.milestone span{min-width:54px}
+ .lockers section{padding:7px}.lockerLine .smallIcon,.lockerLine .chip{display:none}
+ .spots button,.furnish button{font-size:12px;padding:6px}
+ .desk .store,.desk .counter{font-size:11px;min-height:30px;padding:0 6px}
+}

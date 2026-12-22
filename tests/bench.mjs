@@ -17,8 +17,8 @@ const act=async k=>{await p.locator('button[data-act="'+k+'"]').first().click({t
 const make=async k=>{await act(k);if(k==='pendant')await act('assemble');else if(['hammer','gild','polish'].includes(k))await act('easy');await p.waitForSelector('.desk:not(.busy)',{timeout:8000})}
 const shot=async n=>{await wait(110);await p.screenshot({path:'shots/'+n+'.jpg',quality:92})}
 try{
- let s=M.reset(430);s.mode='desk';s.money=2500
- for(let k in M.shop)M.buy(s,k)
+ let s=M.reset(430);s.mode='desk';s.money=s.revenue=2500
+ for(const k of ['hammer','polish','press','scan','forge','link','rocks','scrap'])assert.ok(M.buy(s,k))
  const list=samples(s)
  for(let i of [2,10,4,0,5,3,1,6])M.take(s,list[i])
  await p.goto(pathToFileURL('dist/Beachcombing-Alchemist.html').href)
@@ -34,7 +34,7 @@ try{
  await shot('pendant')
  await act('select:'+list[1].id);await make('test');await make('gild');await make('forge')
  await shot('fine');data=await save()
- assert.ok(data.junk.find(o=>o.id===list[1].id).fine);assert.equal(M.worth(data.junk.find(o=>o.id===list[1].id)),180)
+ assert.ok(data.junk.find(o=>o.id===list[1].id).fine);assert.equal(M.worth(data.junk.find(o=>o.id===list[1].id)),150)
  await act('select:'+list[5].id);await make('test');await act('select:'+list[6].id);await make('gild')
  assert.equal((await save()).rocks.reduce((a,r)=>a+r.power,0),0)
  await act('config');await act('quality');await act('mute');await act('close')
