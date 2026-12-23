@@ -98,8 +98,8 @@ test('Shot power changes distance, a yaw changes azimuth, gravel bounces and the
  const short=shot(5,0,0),long=shot(5,0,1),side=shot(5,-Math.PI/2,.5)
  assert.equal(long.end,'sea');assert.equal(short.end,'rest');assert.ok(short.hits>1)
  assert.ok(5-long.z>(5-short.z)*3);assert.ok(side.x>5);assert.ok(Math.abs(side.z-5)<1)
- assert.ok(!open(-9,13)&&open(8,13.9)&&open(8,16.6)&&!open(8,18))
- assert.equal(door({x:8,z:16}),'desk');assert.equal(door({x:-9,z:11}),'shop')
+ assert.ok(!open(-9,13)&&!open(8,13.9)&&open(30,23.9)&&open(30,26.6)&&!open(30,28))
+ assert.equal(door({x:30,z:26}),'desk');assert.equal(door({x:-9,z:11}),'shop')
 })
 test('Litter descriptions, press feedstock and existing saves',()=>{
  const [s,a]=beach();s.owned.press=true
@@ -110,7 +110,7 @@ test('Litter descriptions, press feedstock and existing saves',()=>{
  }
  const old={...s,version:1,mode:'desk'}
  const n=M.upgrade(old)
- assert.equal(n.junk.length,5);assert.equal(n.mode,'desk');assert.equal(n.version,3)
+ assert.equal(n.junk.length,5);assert.equal(n.mode,'desk');assert.equal(n.version,4)
 })
 
 test('Legacy hand can be put down and retrieved on a new strand',()=>{

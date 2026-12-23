@@ -1,3 +1,4 @@
+import {route,stride} from './navigation.js'
 import {castTiming} from './cast.js'
 import {furnishings,preview} from './fittings.js'
 import * as T from 'three'
@@ -26,7 +27,7 @@ export async function makeView(el){
  let cast=null,afterglow=0,wind=0,glance=null,anim=null,walking=false,saveFall=null
  let mode='title',selected=null,held=null,holdT=0,dropT=-10,clock=0,
  stone=null,metal=null,spin=0,fly=null,dusk=0,quality=1,swivel=0,bobbing=0
- let beat=0
+ let beat=0,path=null
  function resize(){
   let w=innerWidth,h=innerHeight
   renderer.setPixelRatio(min(quality?1.5:1,devicePixelRatio)*(quality?1:.82))
@@ -159,7 +160,7 @@ export async function makeView(el){
  }
  function animate(action,duration,fn){
   if(fly)return
-  const gold=action==='gild'||action==='forge'||action==='draw',impact=action==='hammer',subject=gold||['press','pendant'].includes(action)?metal:stone
+  const gold=action==='gild'||action==='forge'||action==='draw',impact=action==='hammer',subject=gold||['press','recycle','pendant'].includes(action)?metal:stone
   const sparks=group(desk.s,subject?.base.position.x||0,.29,0)
   const r=rng(399),fragments=[]
   const finish={value:-1.2},changes=[]
@@ -190,7 +191,8 @@ export async function makeView(el){
    fragments.push([rock,r()*2*pi,.31+r()*.66,.24+r()*.6])
   }
   const bulb=new T.PointLight(gold?0xffba26:0xb1e4dc,0,3);sparks.add(bulb)
-  fly={st:clock,action,duration,fn,sparks,fragments,bulb,gold,impact,subject,finish,changes};sparks.visible=false
+  const drop=action==='test'?oval(desk.s,flat(0xa4f2dc),-.675,.942,0,.036,.063,.036):null
+  fly={drop,st:clock,action,duration,fn,sparks,fragments,bulb,gold,impact,subject,finish,changes};sparks.visible=false
  }
  function table(t,dt){
   if(tools.active){
@@ -203,7 +205,11 @@ export async function makeView(el){
   if(fly){
    let {st,action,duration,fn,sparks,fragments,bulb,gold,impact,subject,finish,changes}=fly
    let b=clamp((clock-st)/duration,0,1),p=clamp((b-.43)/.57,0,1)
-   if(action==='gild'&&stone){
+   if(action==='test'&&stone){
+    fly.drop.visible=b<.43
+    fly.drop.position.y=1.1-.554*(b/.43)**2
+    fly.drop.scale.y=.043+b*.087
+   }else if(action==='gild'&&stone){
     finish.value=1.17*p
     const k=sin(pi*ease(b))
     stone.base.position.set(-.675+1.239*k,.284+.36*k+.239*sin(pi*k),0)
@@ -215,7 +221,7 @@ export async function makeView(el){
    }else if(subject){
     subject.obj.rotation.y+=6.28*ease(b)*2.0
     if(action==='draw')subject.obj.scale.set(.358+.246*sin(b*pi),.358*(1-.76*ease(b)),.358*(1-.72*ease(b)))
-    else if(action==='press')subject.obj.scale.y=.358*(1-.87*ease(b))
+    else if(action==='press'||action==='recycle')subject.obj.scale.y=.358*(1-.87*ease(b))
     else subject.base.position.y+=.226*sin(b*pi)
    }
    if(p>0){
@@ -225,7 +231,7 @@ export async function makeView(el){
      if(p>.79)m.scale.multiplyScalar(.72)
     }
    }
-   if(b===1){for(const [obj,src,m] of changes){obj.material=src;m.dispose()}fly=null;desk.hammer.visible=false;sparks.removeFromParent();fn()}
+   if(b===1){for(const [obj,src,m] of changes){obj.material=src;m.dispose()}fly.drop?.removeFromParent();fly=null;desk.hammer.visible=false;sparks.removeFromParent();fn()}
   }
   renderer.clear();renderer.render(desk.s,desk.cam)
  }
@@ -234,7 +240,23 @@ export async function makeView(el){
   if(cast)cast.after=null
   for(const f of falls)f.after=null
  }
+ function navigate(key){
+  manual();keys.clear();walking=false;selected=null
+  path=key?route(a,key):null
+ }
  function move(dt){
+  if(path){
+   const status=stride(a,path,dt)
+   walking=status==='walking'
+   if(walking)beat+=dt*10
+   bobbing+=((walking?.018:0)-bobbing)*min(1,dt*9)
+   if(status==='blocked'||status==='arrived'){
+    const destination=status==='blocked'?'blocked':path.key
+    path=null
+    return destination
+   }
+   return
+  }
   const side=+keys.has('KeyD')-Number(keys.has('KeyA'))
   const forth=+keys.has('KeyW')-Number(keys.has('KeyS'))
   const dx=+keys.has('ArrowRight')-Number(keys.has('ArrowLeft'))
@@ -262,7 +284,7 @@ export async function makeView(el){
   clock=t
   if(mode==='desk'){table(t,dt);return {}}
   let title=mode==='title'||mode==='end'
-  if(!title&&!paused)move(dt)
+  const arrived=!title&&!paused?move(dt):null
   dusk+=(Number(mode==='end'||(mode==='title'&&s.lit))-dusk)*min(dt*2.1,1)
   if(cam.fov!==(title?64:62)){cam.fov=title?64:62;cam.updateProjectionMatrix()}
   if(title){
@@ -285,7 +307,7 @@ export async function makeView(el){
   }
   const place=door(a)
   selected=null
-  if(!title&&!paused&&canPick()){
+  if(!title&&!paused&&!path&&!arrived&&canPick()){
    selected=(mouse&&strand.aim(cam,...mouse))||strand.aim(cam)
   }
   strand.highlight(markers?selected:null)
@@ -297,9 +319,10 @@ export async function makeView(el){
    hand.draw(t,age,down,spin,warm,cast,wind)
    renderer.clearDepth();renderer.render(hand.scene,hand.camera)
   }
-  return {selected:selected?.o,place,walking,casting:!!cast&&!canPick()}
+  return {arrived,selected:selected?.o,place,walking,casting:!!cast&&!canPick()}
  }
  function rotate(dx,dy){
+  if(path)return
   if(mode==='desk')swivel+=dx*.015
   else if(mode==='beach'){
    if(abs(dx)+abs(dy)===0)return
@@ -325,8 +348,8 @@ export async function makeView(el){
   ctx.drawImage(el,0,el.height-h*pixel,w*pixel,h*pixel,0,0,canvas.width,canvas.height)
   renderer.setViewport(0,0,innerWidth,innerHeight)
  }
- return {stats:strand.stats,tools,furnish,refreshShadow:land.refreshShadow,sway:b=>{walkSway=b},keys,a,inspect,season,pick,release,remove,bindTable,animate,render,rotate,resize,settle,
-   get mode(){return mode},set mode(m){mode=m;keys.clear()},
+ return {navigate,get path(){return path},stats:strand.stats,tools,furnish,refreshShadow:land.refreshShadow,sway:b=>{walkSway=b},keys,a,inspect,season,pick,release,remove,bindTable,animate,render,rotate,resize,settle,
+   get mode(){return mode},set mode(m){path=null;mode=m;keys.clear()},
    get busy(){return !!fly},get selected(){return selected?.o},get place(){return door(a)},
    hit:(x,y)=>canPick()?strand.aim(cam,x,y)?.o:null,quality:q=>{quality=q;resize()},
    resetLook(){manual();turn(0,.16,.46)},

@@ -1,6 +1,6 @@
 import {shop,guildState,legacyRevenue} from './guild.js'
 export {money,shop,buy} from './guild.js'
-import {HALF,EDGE,LAB} from './coast.js'
+import {HALF,EDGE,LAB,SHIFT} from './coast.js'
 export const things={
  screw:{n:'나사',size:1,cost:1,price:8,gold:120},
  ring:{n:'쇠고리',size:2,cost:2,price:16,gold:240},
@@ -90,26 +90,27 @@ export const hasGold=o=>o.gold||o.kind==='wire'||(o.kind==='pendant'&&designs[o.
 export const ready=s=>s.sold>0&&s.cleaned>=6&&s.junk.some(o=>o.kind==='plate'&&o.gold)
 export function goal(s){
  if(s.lit){
-  if(!s.owned.lab)return ['여울 연구실 넓히기','누적 판매 300 C부터 상점에서 증축할 수 있어요.']
+  if(!s.owned.lab)return ['연금술 작업장 넓히기','누적 판매 300 C부터 상점에서 증축할 수 있어요.']
   if(!s.owned.draw)return ['금실 한 타래','장인이 되면 금선 인발기로 황금 나사를 뽑아 보세요.']
   if(!s.found.watch)return ['조수 회중시계','수첩의 길드 장부에서 명장의 제작법을 확인하세요.']
   return ['불이 돌아온 여울곶','파도가 두고 간 물건을 모아 보세요.']
  }
- if(!s.sold&&s.junk.some(hasGold))return ['첫 번째 금 한 조각','바닷길 서쪽의 줄무늬 차양 아래서 팔아 보세요.']
- if(!s.sold)return ['첫 번째 금 한 조각',s.mode==='beach'?'몽돌과 금속을 주워 바닷길 동쪽 연구실로 가세요.':'돌을 감정하고 금속을 황금으로 바꾸세요.']
+ if(!s.sold&&(s.junk.some(hasGold)||s.sale.some(hasGold)))return ['첫 번째 금 한 조각','이동에서 닻별 상점을 골라 황금을 파세요.']
+ if(!s.sold)return ['첫 번째 금 한 조각',s.mode==='beach'?'몽돌과 금속을 주워 동쪽 솔숲길 끝 작업장으로 가세요.':'돌을 감정하고 금속을 황금으로 바꾸세요.']
  if(!s.owned.scrap)return ['등대의 의뢰','상점에서 고물 주머니를 사세요.  110 C']
  if(s.cleaned<6)return ['해변 청소  '+s.cleaned+' / 6','물가에 떠내려온 물건을 주워 주세요.']
- if(!s.junk.some(o=>o.kind==='plate')&&s.storage.some(o=>o.kind==='plate'))return ['등대의 반사판','연구실 서랍에서 철판을 꺼내세요.']
+ if(!s.junk.some(o=>o.kind==='plate')&&s.sale.some(o=>o.kind==='plate'))return ['등대의 반사판','판매 상자에서 철판을 되담아 주세요.']
+ if(!s.junk.some(o=>o.kind==='plate')&&s.storage.some(o=>o.kind==='plate'))return ['등대의 반사판','작업장 서랍에서 철판을 꺼내세요.']
  if(!s.junk.some(o=>o.kind==='plate'))return ['등대의 반사판','해안에서 철판을 찾아 담으세요.  6칸 필요']
  if(!ready(s))return ['등대의 반사판','연금력 10으로 철판을 황금으로 바꾸세요.']
- return ['여울곶의 첫 불빛','연구실에서 황금 철판을 등대에 보내세요.']
+ return ['여울곶의 첫 불빛','작업장에서 황금 철판을 등대에 보내세요.']
 }
 
 export const plastic=o=>['pet','wrapper','film'].includes(o?.kind)
 export function description(o){
  if(o.kind==='stone'){
   const notes=['푸른 유약 속에 파도 한 줄이 잠들었다.','붉은 지붕을 닮은 빛깔이다.','잔물결처럼 흰 줄이 흐른다.','밤하늘을 닮은 검은 몽돌이다.','잘 구운 빵 껍질 같은 빛이다.','해 질 무렵의 구름빛을 품었다.']
-  return notes[o.hue]+' '+(!o.tested?'장갑을 벗고 감싸 보아도 속내를 모르겠다. 연구실의 저울에 올려 보자.':o.power?'감정을 마쳤다. 아직 돌에 연금력이 남아 있다.':'차갑게 식었다. 잘 다듬으면 시곗줄 장식으로 쓸 만하겠다.')
+  return notes[o.hue]+' '+(!o.tested?'장갑을 벗고 감싸 보아도 속내를 모르겠다. 작업장에서 시약을 한 방울 떨어뜨려 보자.':o.power?'감정을 마쳤다. 아직 돌에 연금력이 남아 있다.':'차갑게 식었다. 잘 다듬으면 시곗줄 장식으로 쓸 만하겠다.')
  }
  if(collectable(o)){
   const base=o.kind==='pendant'?designs[o.style||'clock'][1]+'이 돋보이는 여울곶의 수제품이다.':({gem:'바닷빛을 머금은 푸른 결정이다.',fossil:'나선 모양의 조개가 언젠가 이곳도 바다였다고 말해 준다.',cab:'물을 묻혀 곱게 갈아 낸 돌이다. 재생 수지 한 개로 장신구를 만들 수 있다.'})[o.kind]
@@ -119,16 +120,26 @@ export function description(o){
  return things[o.kind].desc||({screw:'흠 하나 없이 일정하게 감긴 나사산. 이방의 대장장이가 어떻게 깎았는지 궁금하다.',ring:'소금기에 녹슨 고리다. 황금으로 바꾸면 어느 뱃사람이든 탐낼 것이다.',plate:'한 뼘 반 남짓한 쇳조각이다. 불을 비출 반사판을 찾던 등대지기가 떠오른다.',gear:'부서진 물시계에서 빠졌을까. 톱니 사이에 하얀 소금이 맺혀 있다.',pendant:'태엽을 한 번 감으면 황동 이 사이로 바다 색의 돌이 돈다.',resin:'이방의 물건을 녹여 눌렀다. 몽돌을 황동 테에 고정하기에 알맞다.',cab:'겹겹이 쌓인 결이 빛난다. 수지와 황동 테를 덧대면 펜던트가 된다.',copper:'금속 냄새가 손에 밴다. 연금술에 쓸 수 있다.',gem:'몽돌에서 이만한 푸른빛이 나올 줄 누가 알았을까.',fossil:'나선 안에 아주 오래된 밀물이 갇혀 있다.'})[o.kind]
 }
 export function reset(seed=Math.floor(Math.random()*42424242)){
- return {version:3,...guildState(),cabinet:[],tidy:[0,0,0],restored:[0,0,0],seed,day:1,mode:'beach',money:0,rocks:[],junk:[],owned:{},cleaned:0,tossed:0,sold:0,found:{},lit:false,picked:[],depth:{},landed:{},pos:[0,2.53,-.36,.766],held:null}
+ return {version:4,sale:[],reagent:5,flakes:0,...guildState(),cabinet:[],tidy:[0,0,0],restored:[0,0,0],seed,day:1,mode:'beach',money:0,rocks:[],junk:[],owned:{},cleaned:0,tossed:0,sold:0,found:{},lit:false,picked:[],depth:{},landed:{},pos:[0,2.53,-.36,.766],held:null}
 }
 export function upgrade(s){
- if(![1,2,3].includes(s?.version))return null
- const state={...guildState(),cabinet:[],tidy:[0,0,0],restored:[0,0,0],depth:{},...s,version:3}
+ if(![1,2,3,4].includes(s?.version))return null
+ const state={...guildState(),cabinet:[],tidy:[0,0,0],restored:[0,0,0],depth:{},sale:[],reagent:5,flakes:0,...s,version:4}
  if(s.version<3)state.revenue=legacyRevenue(s)
  if(s.version===1){
   // Old ids were day*1000+index. Keep held and bag items, roll a fresh bed.
   const held=s.held?{...s.held,loose:true}:null
   Object.assign(state,{held,depth:{},landed:held?{[held.id]:held}:{},picked:[],pos:s.mode==='desk'?[LAB,16.4,Math.PI,.18]:[...s.pos,0,s.held?.16:.78]})
+ }
+ if(s.version<4){
+  if(state.mode==='desk'||state.pos?.[1]>13.28)state.pos=[LAB,16.2+SHIFT,Math.PI,.18]
+  else if(state.pos?.[1]>12.55)state.pos=[state.pos[0],12.5,...state.pos.slice(2)]
+  state.layout=state.layout.slice(0,3)
+  if(state.owned.lab)state.layout.push('','','')
+  for(const key of ['press','hammer','polish','scan','draw','lathe']){
+   const i=state.layout.indexOf('')
+   if(state.owned[key]&&i>=0&&!state.layout.includes(key))state.layout[i]=key
+  }
  }
  return state
 }
@@ -234,8 +245,15 @@ export function take(s,o){
  extract(s,o);s.held=null;s.found[o.kind==='stone'?'r'+o.hue:o.kind]=true
  return ''
 }
+export const dosePrice=2
+export function restock(s,count){
+ if(![1,5].includes(count)||s.money<count*dosePrice)return false
+ s.money-=count*dosePrice;s.daySpent+=count*dosePrice;s.reagent+=count
+ return true
+}
 export function test(s,o){
- if(!o||o.tested)return false
+ if(!o||o.tested||!s.rocks.includes(o)||!s.reagent)return false
+ s.reagent--
  o.tested=true
  if(o.power)s.found.warm=true
  return true
@@ -259,16 +277,42 @@ export const specimenOrder=s=>['cab','gem','fossil'][(s.day-1)%3]
 export const eligible=o=>o.kind==='gem'||o.kind==='fossil'||(o.kind==='cab'&&!!o.mark)
 export const premium=(s,o)=>eligible(o)&&s.orderDay!==s.day&&o.kind===specimenOrder(s)
 export const offer=(s,o)=>eligible(o)?Math.round(worth(o)*(premium(s,o)?1.5:1.25)):0
-export function sell(s,id,collector=false){
+// The sales crate is separate from the bag and is never used for crafting.
+export function packSale(s,id,put){
+ const [from,to]=put?[s.junk,s.sale]:[s.sale,s.junk]
+ const i=from.findIndex(o=>o.id===id)
+ if(i<0||to.some(o=>o.id===id)||(!put&&used(s)+volume(from[i])>junkLimit(s)))return false
+ const [item]=from.splice(i,1)
+ to.push(item)
+ return item
+}
+export function dispose(s,id){
  const i=s.junk.findIndex(o=>o.id===id)
- if(i<0)return 0
- const o=s.junk[i],n=collector?offer(s,o):worth(o)
+ return i<0?false:s.junk.splice(i,1)[0]
+}
+function receive(s,o,collector){
+ const n=collector?offer(s,o):worth(o)
  if(!n)return 0
  if(collector&&premium(s,o))s.orderDay=s.day
- s.junk.splice(i,1)
  s.money+=n;s.revenue+=n;s.daySales+=n
  if(hasGold(o))s.sold++
  return n
+}
+export function sell(s,id,collector=false){
+ const i=s.junk.findIndex(o=>o.id===id)
+ if(i<0)return 0
+ const n=receive(s,s.junk[i],collector)
+ if(n)s.junk.splice(i,1)
+ return n
+}
+// Quote and execute the same order. Reserve the single daily premium for
+// the most valuable matching piece, even if it was packed last.
+export function crate(s,collector=false,commit=false){
+ const items=collector?s.sale.filter(eligible).sort((a,b)=>worth(b)-worth(a)):s.sale
+ const state=commit?s:{...s}
+ const total=items.reduce((sum,o)=>sum+receive(state,o,collector),0)
+ if(commit)s.sale=collector?s.sale.filter(o=>!eligible(o)):[]
+ return {items,total}
 }
 export const drawable=o=>!!o?.gold&&['screw','copper'].includes(o.kind)
 export function display(s,id,put){
@@ -279,6 +323,10 @@ export function display(s,id,put){
  src.splice(i,1);dst.push(item);return item
 }
 export function work(s,o,m,action,style='clock'){
+ if(action==='recycle'&&plastic(m)&&s.junk.includes(m)){
+  if(++s.flakes<3){dispose(s,m.id);return true}
+  s.flakes=0;m.kind='resin';s.found.resin=true;return m
+ }
  if(['press','forge','pendant','draw'].includes(action)&&!s.junk.includes(m))return false
  if(action==='press'&&s.owned.press&&plastic(m)){m.kind='resin';if(s.owned.press2)m.pure=true;s.found.resin=true;return m}
  if(action==='forge'&&s.owned.forge&&m?.gold&&!m.fine){m.fine=true;if(s.owned.forge2)m.engraved=true;s.found.fine=true;return m}
@@ -308,14 +356,14 @@ export function deliver(s){
  if(!ready(s)||s.lit)return false
  s.junk.splice(s.junk.findIndex(o=>o.gold&&o.kind==='plate'),1);s.lit=true;return true
 }
-export function beach(s){s.mode='beach';s.day++;s.daySales=0;s.daySpent=0;s.picked=[];s.landed={};s.depth={};s.pos=[LAB,12.18,0,.16];s.held=null}
+export function beach(s){s.mode='beach';s.day++;s.daySales=0;s.daySpent=0;s.picked=[];s.landed={};s.depth={};s.pos=[LAB,12.18+SHIFT,0,.16];s.held=null}
 
 
 // A repeatable training bench uses real generated specimens. The UI keeps
 // this state in memory, completely separate from the player's save.
 export function practiceBench(guild=false){
  const s=reset(430)
- s.mode='desk';s.pos=[LAB,16.2,Math.PI,.18]
+ s.reagent=11;s.mode='desk';s.pos=[LAB,16.2+SHIFT,Math.PI,.18]
  const beach=shore(s)
  const choose=predicate=>{
   const o=beach.find(x=>x.kind==='stone'&&predicate(x)&&!s.rocks.includes(x))
@@ -336,7 +384,7 @@ export function practiceBench(guild=false){
   }
   return s
  }
- s.revenue=3600;s.money=650;s.layout=['lab','draw','lathe']
+ s.revenue=3600;s.money=650;s.layout=['lab','draw','lathe','press','hammer','scan']
  for(const k of Object.keys(shop))s.owned[k]=true
  for(const k of ['eye','tide','star'])choose(o=>!o.power&&!o.inside&&pattern(o,'cab')===k)
  for(const k of ['screw','gear','wrapper','pet','film','ring','wire']){

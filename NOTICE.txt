@@ -1,5 +1,5 @@
 몽돌 연금술사 / The Beachcombing Alchemist
-3D 플레이 테스트 · 0.5.1
+3D 플레이 테스트 · 0.5.2
 
 Third-party assets (CC0 1.0)
 Ganges River Pebbles, diffuse and OpenGL normal 1K by Amal Kumar, Poly Haven

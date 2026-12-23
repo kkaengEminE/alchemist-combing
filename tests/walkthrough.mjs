@@ -63,9 +63,14 @@ async function collect(x,z){
  }else assert.equal(before.junk.at(-1)?.id,o.id)
 }
 const work=async actName=>{await act(actName);await tick(1.15)}
+async function go(key){
+ await press('m');await act('go:'+key)
+ for(let i=0;i<26&&await p.locator('#walkBar').count();i++)await tick(1)
+ assert.equal(await p.locator('#walkBar').count(),0)
+}
 async function lab(){
- await walk(8,11.03);await walk(8,16.05);await aim(Math.PI,.068)
- await press('e');assert.equal((await state()).mode,'desk')
+ await go('desk')
+ assert.equal((await state()).mode,'desk')
 }
 try{
  await p.goto(pathToFileURL('dist/Beachcombing-Alchemist.html').href)
@@ -88,8 +93,7 @@ try{
  await walk(2.81,7.31);await collect(2.81,6.03)
  await lab()
  await work('test');await work('gild');assert.equal((await state()).junk[0].gold,true);await shot('gold')
- await act('back');await walk(8,11.73);await walk(-9,11.73);await aim(Math.PI,.071)
- await press('e');await shot('market')
+ await go('shop');await shot('market')
  for(const o of (await state()).junk)await act('trade:'+o.id)
  await act('tab:tools');await act('buy:scrap');await act('close')
  assert.ok((await state()).owned.scrap)
@@ -100,7 +104,7 @@ try{
  assert.ok(M.ready(await state()))
  await act('gift');await act('deliver');await tick(1.9);await p.waitForTimeout(870);await shot('dusk')
  await act('continue');assert.ok((await state()).lit)
- await walk(0,3.4);await aim(0,1.36);await press('e')
+ await go('shore');await walk(0,3.4);await aim(0,1.36);await press('e')
  const before=(await state()).held
  assert.ok(before)
  await p.reload();await p.waitForSelector('[data-act=start]');await act('start')

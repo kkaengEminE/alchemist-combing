@@ -2,7 +2,7 @@
 import * as T from 'three'
 import {V,group,mesh,mat,flat,box,cyl,oval,torus,stick,batches,pi,pebGeo,textures,brass,drawn} from './objects.js'
 import {rng} from './model.js'
-import {height,EDGE,ROAD,LAB,STORE,HALF} from './coast.js'
+import {height,EDGE,ROAD,LAB,STORE,HALF,SHIFT,COLLECTOR,TOOLS,trail,trailX,lamps} from './coast.js'
 const {sin,cos}=Math
 const oak=0x754331,beam=0x482d28,cream=0xe7c997,iron=0x2a3d40,red=0xa03d25,teal=0x287170,copper=0xaf5a32,slate=0x555356
 const stone=0x9a8772,gilt=0xe8b356
@@ -153,7 +153,7 @@ function laboratory(root,rotors){
  cyl(g,glass,0,4.908,-.384,.893,.893,.053,48).rotation.x=pi/2
  torus(g,metal,0,4.908,-.453,.94,.092)
  rotors.push([gear(root,LAB,4.908,12.96,.741,20),.111],[gear(root,LAB+.99,4.55,12.939,.245,10),-.327])
- sign(g,0,3.32,-.45,2.91,.634,'여울 연구실')
+ sign(g,0,3.32,-.45,2.91,.634,'연금술 작업장')
  for(let i=0;i<3;i++)pipe(g,-3.63+.44*i,3.831,1.65,3.32+i*.604,.136)
  // Copper observatory and the brass refractor.
  const dome=group(g,3.43,0,3.49)
@@ -283,6 +283,7 @@ function greenery(s,r){
  for(let i=0;i<238;i++){
   const end=i<120
   const x=end?(i%2?1:-1)*(37.51+r()*14):r()*114-57,z=end?r()*26-3:21+r()*22
+  if(z>13&&z<34&&x>18&&x<39)continue
   let hw=1+r()*3.6
   const b=mesh(g,pebGeo(i,1),[0x625a51,0x625c57,0x464849,0x74705e][i%4],x,Y-.641,z)
   b.scale.set(Math.min(hw,Math.abs(x)-35.72>0?Math.abs(x)-35.72:hw),hw*(.63+r()),hw*.94)
@@ -292,7 +293,7 @@ function greenery(s,r){
   for(let j=0;j<5;j++)cyl(g,[0x284b3d,0x395948,0x55704a][j%3],x,h*(.366+.111*j),z,.094,h*(.238-.029*j),h*.426,9)
  }
  for(let i=0;i<31;i++){
-  const x=r()*154-77,z=34+r()*11
+  const x=r()*154-77,z=41+r()*11
   let q=mesh(g,pebGeo(i,2),[0x556955,0x4c655b,0x7a8272][i%3],x,1,z)
   q.scale.set(5+r()*11,4+r()*13,10)
  }
@@ -317,7 +318,7 @@ function barrel(g,x,z,scale=1){
 }
 function addons(root){
  const row=group(root)
- for(const [x,h,z] of [[2.117,1,14.79],[1.184,.79,14.41],[-4.383,1.04,14.082],[-13.067,.86,13.801],[12.96,.92,13.712],[-22,1.13,14.229],[28.522,.83,14.112]]){
+ for(const [x,h,z] of [[-4.383,1.04,14.082],[-13.067,.86,13.801],[12.96,.92,13.712],[-22,1.13,14.229]]){
   barrel(row,x,z,h)
   box(row,oak,x+.754,.328,z+.137,.634,.656,.625)
   for(let u of [-1,1])box(row,0xa56b42,x+.754,.328,z-.191,.069,.809,.033).rotation.z=u*.782
@@ -339,24 +340,118 @@ function addons(root){
  }
  batches(row)
 }
+function traders(root){
+ for(const [x,caption,tint,cloth] of [[COLLECTOR,'표본상',teal,'#1e5457'],[TOOLS,'황동 공구점',copper,'#693c28']]){
+  const g=group(root,x,0,13.68)
+  box(g,cream,0,2.062,2.51,6.26,4.124,5.1)
+  roof(g,3.42,4.18,2.53,6.2,tint,1.97)
+  for(let dx of [-2.92,0,2.92])box(g,beam,dx,2.071,-.099,.195,4.14,.22)
+  for(let dx of [-1.52,1.52])windowFrame(g,dx,3.442,-.188,.656)
+  for(let dx of [-2.62,2.62]){
+   box(g,beam,dx,1.32,-1.023,.141,2.64,.141)
+   lantern(g,dx,1.87,-1.281,.9)
+  }
+  for(let y of [2.71,4.12])box(g,beam,0,y,-.165,6.377,.158,.233)
+  box(g,beam,0,1.23,-.225,5.48,2.31,.137)
+  box(g,tint,0,.46,-.68,5.312,.907,.956)
+  box(g,oak,0,.919,-.7,5.48,.109,1.064)
+  for(let y of [.129,.793])box(g,brass2,0,y,-1.173,5.253,.039,.033)
+  for(let i=-5;i<=5;i++){
+   box(g,i%2?tint:cream,i*.513,2.732,-.966,.515,.117,1.889).rotation.x=-.27
+   box(g,i%2?tint:cream,i*.513,2.374,-1.86,.515,.255,.107)
+  }
+  sign(g,0,2.508,-1.947,2.63,.595,caption,cloth)
+  for(let i=-3;i<=3;i++){
+   const dx=i*.663
+   if(x===TOOLS){
+    gear(g,dx,1.662,-.386,.239+i%2*.031,12)
+    box(g,oak,dx,1.064,-.823,.396,.177,.294)
+    cyl(g,brass2,dx,1.219,-.822,.174,.172,.137,12)
+   }else{
+    box(g,oak,dx,1.016,-.819,.53,.117,.421)
+    mesh(g,new T.OctahedronGeometry(.216),[0x62b3c7,0xb36a79,0xa898cf,0x568575][Math.abs(i)],dx,1.286,-.836).scale.y=1.47
+    flask(g,dx,1.513,-.488,.93,i+4)
+   }
+  }
+  if(x===COLLECTOR)box(g,oak,0,1.473,-.445,5.17,.08,.375)
+  batches(g)
+ }
+}
+function pineTrail(root){
+ const g=group(root),r=rng(253)
+ // Place the stepping stones along the same centreline as the walker.
+ for(let i=1;i<trail.length-2;i++){
+  const [x0,z0]=trail[i-1],[x1,z1]=trail[i],d=Math.hypot(x1-x0,z1-z0)
+  const length=i===trail.length-3?d+.49:d
+  const count=Math.ceil(length/.52)
+  for(let j=0;j<count;j++){
+   const t=(j+.47)/count,x=x0+(x1-x0)*t,z=z0+(z1-z0)*t
+   const row=group(g,x,.003,z);row.rotation.y=Math.atan2(x1-x0,z1-z0)
+   for(let k=-1;k<=1;k++){
+    const slab=mesh(row,pebGeo(j+k+4,1),[0x9c8b70,0xad9878,0xb09b7b][k+1],k*.675+.11*r(),-.042,r()*.077)
+    slab.scale.set(.43+r()*.094,.084+r()*.031,.31+r()*.107)
+   }
+  }
+ }
+ // Leave headroom on the inside of each bend. The lower bank is lined
+ // with moss, little copper-coloured flowers and fronds between the rocks.
+ for(const k of [-1,1])for(let j=0;j<64;j++){
+  const z=13.58+(j+r()*.42)*.148,f=trailX(z)
+  const x=f+k*(1.51+r()*.289)
+  const w=.093+r()*.147
+  for(let u=0;u<6;u++){
+   const a=pi*u/3+.36*j
+   const leaf=oval(g,[0x59723c,0x758e47,0x546e3c][u%3],x+cos(a)*w*.53,w*.52,z+sin(a)*w*.53,w*.25,w,.038,6)
+   leaf.rotation.set(0,-a,-.6-.44*r(),'YXZ')
+  }
+  if(j%4===0){
+   const top=w+.14
+   stick(g,0x506335,[x,0,z],[x,top,z],.012,.009,5)
+   for(let n=0;n<5;n++)oval(g,j%3?0xeaad53:0xf1d4a7,x+.046*sin(n*1.257),top,z+.046*cos(n*1.257),.045,.024,.04,6)
+   oval(g,0x8d4a25,x,top+.022,z,.031,.025,.031,6)
+  }
+  if(j%2)continue
+  const shrub=mesh(g,pebGeo(j,1),[0x505f44,0x746959,0x55594d,0x7c874e][(j/2)%4],f+k*(2.35+r()*.71),-.115,z)
+  shrub.scale.set(.579+r()*.644,.58+r()*.498,.477+r()*.458)
+ }
+ for(const k of [-1,1])for(let i=0;i<12;i++){
+  const z=14.41+r()*7.58,x=trailX(z)+k*(3.62+r()*2.19)
+  const h=4.6+r()*5.17
+  stick(g,beam,[x,0,z],[x,h*.885,z],.214,.078,8)
+  for(let l=0;l<5;l++)cyl(g,[0x26473a,0x325844,0x3f6349,0x537552,0x688254][l],x,h*(.454+l*.114),z,.047,h*(.164-l*.018),h*.317,10)
+ }
+ for(let [x,z] of [[21,15],[22,20],[24,21],[28.9,14.5],[31.3,15.6],[33.5,14.2],[34.9,19],[35.1,22]]){
+  const h=7+r()*3
+  stick(g,beam,[x,0,z],[x,h*.72,z],.296,.138,8)
+  for(let i=0;i<4;i++)cyl(g,[0x234338,0x355743,0x436745,0x57794c][i],x,h*(.363+i*.161),z,.096,h*(.199-i*.032),h*.394,10)
+ }
+ for(let [z,k] of [[13.77,-1],[16,1],[18.77,-1],[21.42,1]]){
+  const x=trailX(z)+k*1.63
+  box(g,beam,x,.575,z,.14,1.15,.14)
+  lantern(g,x,1.302,z,.842)
+  if(z===13.77)sign(g,x,.887,z-.086,1.373,.364,'솔숲길')
+ }
+ batches(g)
+}
+
 export function port(s,r){
  const ground=group(s),root=group(s,0,Y,0),rotors=[]
  const path=mesh(ground,new T.PlaneGeometry(88,4.77),flagstone(),0,Y+.003,10.802);path.rotation.x=-pi/2
- box(ground,0x8c765b,0,Y-.159,16.315,94,.314,17.59)
+ box(ground,0x8c765b,0,Y-.159,21.52,94,.314,28)
  for(let i=0;i<112;i++){
   const x=(i-55.5)*.714
   box(ground,i%3?0x9d866e:0xb39c7c,x,Y,8.333,.709,.112,.335)
  }
- for(let x of [-33,-23,-15,-3,3.5,14,24,33]){
+ for(let x of lamps){
   box(ground,beam,x,Y+1.463,8.378,.131,2.926,.131)
   stick(ground,beam,[x,Y+2.841,8.378],[x,Y+2.841,9.23],.066)
   stick(ground,beam,[x,Y+2.25,8.378],[x,Y+2.84,8.972],.053)
   lantern(ground,x,Y+2.356,9.07)
   for(let t of [.13,.28,2.746])cyl(ground,brass2,x,Y+t,8.378,.117,.123,.087,8)
  }
- sign(ground,-3,Y+1.771,8.234,2.062,.427,'← 연구실')
+ sign(ground,-3,Y+1.771,8.234,2.062,.427,'← 솔숲길')
  sign(ground,-3,Y+1.291,8.233,2.062,.427,'상점 →','#783a29')
- for(let x of [-30,-23,-16,16.5,24,31]){
+ for(let x of [-30,-23,-16,16.5]){
   const g=group(ground,x,Y,13.65+r()*1.55)
   const b=3.454+r()*2
   box(g,x%2?0xe1b17d:cream,0,b*.5,2.437,5.702,b,4.932)
@@ -369,7 +464,8 @@ export function port(s,r){
   for(let u of [.21,1.95])box(g,iron,0,u,-.195,1.249,.074,.052)
  }
  // Split static meshes by material to keep the high-detail facades cheap.
- batches(ground);greenery(s,r);laboratory(root,rotors);market(root);addons(root)
+ batches(ground);greenery(s,r);laboratory(group(root,0,0,SHIFT),rotors);market(root);addons(root)
+ traders(root);pineTrail(root)
  const smoke=[]
  const geo=new T.SphereGeometry(1,8,6)
  for(let i=0;i<9;i++){
@@ -380,7 +476,7 @@ export function port(s,r){
   for(let [rotor,speed] of rotors)rotor.rotation.z=t*speed
   smoke.forEach((p,i)=>{
    let u=(t*.304+i/9)%1
-   p.position.set(LAB-2.75+u*u*2+.07*sin(i+t*2),8.306+u*2.76,15.19-.75*u);p.scale.setScalar(.11+.499*u)
+   p.position.set(LAB-2.75+u*u*2+.07*sin(i+t*2),8.306+u*2.76,15.19+SHIFT-.75*u);p.scale.setScalar(.11+.499*u)
    p.material.opacity=(1-u)*.24
   })
  }

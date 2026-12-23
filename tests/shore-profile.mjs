@@ -24,7 +24,7 @@ const capture=async n=>{
 }
 try{
  await p.goto(pathToFileURL('dist/Beachcombing-Alchemist.html').href)
- for(const [n,pos] of Object.entries({feet:[0,3.4,0,1.54],walk:[-14,2,-1.47,.07],sea:[0,2.53,-.36,.766],inland:[0,1.22,2.99,-.17],desk:[8,16,Math.PI,.01],low:[-14,2,-1.47,.07]})){
+ for(const [n,pos] of Object.entries({feet:[0,3.4,0,1.54],walk:[-14,2,-1.47,.07],sea:[0,2.53,-.36,.766],inland:[0,1.22,2.99,-.17],desk:[30,26,Math.PI,.01],low:[-14,2,-1.47,.07]})){
   const s=M.reset(404);s.pos=pos
   await p.evaluate(([k,s,q])=>{localStorage.setItem(k,JSON.stringify(s));localStorage.setItem(k+'.settings',JSON.stringify({look:false,quality:q}))},[key,s,+('low'!==n)])
   await p.reload()

@@ -1,7 +1,7 @@
 // Rank follows lifetime sales. A purchase can never undo a promotion.
 export const ranks=[
  ['견습생',0,'기본 도구와 첫 주머니'],
- ['세공사',300,'연금 연결대 · 연구실 증축 · 금세공'],
+ ['세공사',300,'연금 연결대 · 작업장 증축 · 금세공'],
  ['장인',1200,'금선 인발기 · 정밀 연마 · 대형 주머니'],
  ['명장',3600,'시계 선반 · 금조각 끌 · 대형 서랍장']
 ]
@@ -20,12 +20,12 @@ export const shop={
  link:['연금 연결대','감정한 돌들의 힘을 합쳐 모자란 만큼만 보탭니다.',280,'spark',1],
  forge:['금세공 도구','황금에 물결을 새겨 금속 매입가를 25% 올립니다.',380,'tool',1],
  press2:['이중 압착기','더 맑은 수지를 얻어요. 수지와 그 장신구에 20 C를 더 받습니다.',220,'recycle',1,'press'],
- scan:['황동 투시경','감정한 돌 안에 든 재료를 깨기 전에 보여 줍니다.',460,'eye',1,'hammer'],
+ scan:['황동 투시경','엑스레이처럼 돌 안을 비춰 감정한 돌을 깨기 전에 속을 확인해요.',460,'eye',1,'hammer'],
  scrap3:['고물 주머니 Ⅲ','12 → 16칸. 철판 둘에 톱니바퀴와 나사까지.',590,'bag',2,'scrap2'],
  rocks3:['돌 주머니 Ⅲ','11 → 15칸. 다양한 무늬의 돌을 한 번에 담아요.',490,'stone',2,'rocks2'],
  polish2:['정밀 연마기','새 연마석과 그 장신구에 35 C를 더 받습니다.',420,'gem',2,'polish'],
  forge2:['금조각 끌','금세공 보너스가 25%에서 50%로 오릅니다. 새로 세공할 때 적용돼요.',910,'tool',3,'forge'],
- lab:['연구실 증축','작업대에 가구 세 자리와 재료를 보관할 8칸 서랍이 생깁니다.',260,'home',1,null,'lab'],
+ lab:['작업장 증축','맞은편에 설비 세 자리와 재료 보관용 8칸 서랍을 더합니다.',260,'home',1,null,'lab'],
  draw:['금선 인발기','황금 나사나 황금 구리를 금실로 뽑아 나침반에 씁니다.',620,'spark',2,'forge','lab'],
  drawers:['대형 서랍장','재료 보관 공간을 8 → 20칸으로 늘립니다.',580,'bag',3,'lab','lab'],
  lathe:['시계 선반','금실과 톱니바퀴를 끼워 조수 회중시계를 만듭니다.',980,'gear',3,'draw','lab']
@@ -40,11 +40,11 @@ export function requirement(s,k){
  return price>s.money?money(price-s.money)+' 부족':''
 }
 export const furniture={
- lab:'호두나무 서랍장',herbs:'해초 표본병',press:'압착기',scan:'투시경',draw:'인발기',lathe:'시계 선반'
+ lab:'호두나무 서랍장',herbs:'해초 표본병',press:'압착기',hammer:'파쇄대',polish:'연마기',scan:'황동 투시경',draw:'인발기',lathe:'시계 선반'
 }
-export const furnitureOwned=(s,k)=>s.owned.lab&&Object.hasOwn(furniture,k)&&(k==='herbs'||s.owned[k])
+export const furnitureOwned=(s,k)=>Object.hasOwn(furniture,k)&&(k==='herbs'?s.owned.lab:s.owned[k])
 export function place(s,slot,k){
- if(!s.owned.lab||!Number.isInteger(slot)||slot<0||slot>=3||(k&&!furnitureOwned(s,k)))return false
+ if(!Number.isInteger(slot)||slot<0||slot>=s.layout.length||(k&&!furnitureOwned(s,k)))return false
  const before=s.layout.indexOf(k)
  if(k&&before!==-1)s.layout[before]=s.layout[slot]
  s.layout[slot]=k||''
@@ -53,7 +53,7 @@ export function place(s,slot,k){
 export function buy(s,k){
  if(!Object.hasOwn(shop,k)||requirement(s,k))return false
  s.money-=shop[k][2];s.daySpent+=shop[k][2];s.owned[k]=true
- if(k==='lab')s.layout=['lab','herbs','']
+ if(k==='lab')s.layout.push('lab','herbs','')
  else if(furnitureOwned(s,k)&&s.layout.includes(''))place(s,s.layout.indexOf(''),k)
  return true
 }

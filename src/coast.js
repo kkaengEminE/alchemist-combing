@@ -1,23 +1,33 @@
 // The water shader, feet, props and thrown pebbles share these metres.
-export const HALF=36, EDGE=8.16, ROAD=10.65, LAB=8, STORE=-9
+export const HALF=36, EDGE=8.16, ROAD=10.65, LAB=30, SHIFT=10, STORE=-9, COLLECTOR=2, TOOLS=9
 export const height=z=>Math.min(z,EDGE)*.095
 export const water=(x,z,t)=>.018+.056*Math.sin(t*1.08+x*.41)+.027*Math.sin(z*2.05-t*1.728+.45*Math.sin(x*1.48+.36*t))+.012*Math.sin(x*4+z*6-t*2)
 export const clamp=(x,a,b)=>Math.min(b,Math.max(a,x))
 export const ease=x=>(x=clamp(x,0,1),x*x*(3-2*x))
 export const wrap=x=>Math.atan2(Math.sin(x),Math.cos(x))
-export const limits=[ // footprints of frontages, then the accessible laboratory
- [-41,LAB-1.41,13.28,13.88],[LAB+1.41,41,13.28,13.88],
- [LAB-4.5,LAB-2.83,13.8,21],[LAB+2.83,LAB+4.5,13.8,21],
- [LAB-4,LAB+4,18.92,21],[LAB-2.22,LAB+2.22,17.54,19.5],
- [STORE-3.33,STORE+3.33,12.57,13.3]
-]
+export const trail=[[24.8,13.2],[24.8,14.6],[25.7,16.4],[28.66,18.5],[LAB,20.4],[LAB,22.75],[LAB,24.46],[LAB,16.2+SHIFT]]
+export const lamps=[-33,-23,-15,-3,3.5,14,24,33]
+export const shops={shop:STORE,collector:COLLECTOR,tools:TOOLS}
+export function trailX(z){
+ const i=trail.findIndex(p=>p[1]>=z)
+ if(i===0)return trail[0][0]
+ if(i<0)return LAB
+ const [x0,z0]=trail[i-1],[x1,z1]=trail[i]
+ return x0+(x1-x0)*(z-z0)/(z1-z0)
+}
 export function open(x,z){
- if(Math.abs(x)>HALF-.10||z<-.24||z>18.9||z>13.8&&Math.abs(x-LAB)>2.8)return false
- return !limits.some(([l,r,b,t])=>x>l&&x<r&&z>b&&z<t)
+ if(Math.abs(x)>HALF-.10||z<-.24||z>18.9+SHIFT)return false
+ if(z<=13.2)return z<=12.48||(Math.abs(x-STORE)>3.33&&Math.abs(x-COLLECTOR)>2.91&&Math.abs(x-TOOLS)>2.91)
+ if(z<13.2+SHIFT)return Math.abs(x-trailX(z))<=1.38
+ const dx=Math.abs(x-LAB)
+ if(z<13.99+SHIFT)return dx<1.3
+ return dx<=2.72&&(z<=17.54+SHIFT||dx>=2.22)
 }
 export function door(a){
- if(Math.abs(a.x-STORE)<3.67&&a.z>10.55)return 'shop'
- if(Math.abs(a.x-LAB)<2.7&&a.z>15.28)return 'desk'
+ if(a.z>15.28+SHIFT&&Math.abs(a.x-LAB)<2.7)return 'desk'
+ if(a.z>10.55&&a.z<=13.2)for(const [name,x] of Object.entries(shops)){
+  if(Math.abs(a.x-x)<(name==='shop'?3.67:2.99))return name
+ }
  return ''
 }
 export function landing(o,yaw,pitch,charge){

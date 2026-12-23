@@ -290,3 +290,91 @@ canvas#furnishing{position:static;width:100%;height:auto;cursor:default;border:1
  .spots button,.furnish button{font-size:12px;padding:6px}
  .desk .store,.desk .counter{font-size:11px;min-height:30px;padding:0 6px}
 }
+
+/* Keep decisions next to their pocket. Only the item list scrolls. */
+.tray{display:flex;flex-direction:column;max-height:60vh}
+.trayHead,.trayFoot{flex:none}
+.trayFoot{padding:9px;border-top:1px solid var(--line);background:#0921298c;font-size:14px}
+.trayFoot button{min-height:34px;gap:7px}
+.trayFoot>button{width:100%;border-radius:7px}
+.trayFoot .setAside{background:linear-gradient(105deg,#ffe0a0,#edbb74);color:#382c1d}
+.trayFoot .setAside:hover{background:#ffe3ae}
+.process{border:1px solid #85d4bb75;background:#37666066;color:#b9f4d8;margin-bottom:7px}
+.process:hover{background:#3e776ab3}
+.rowLink{padding:0 4px;justify-content:flex-start}
+.rowLink b{margin-left:auto;color:var(--amber);font-variant-numeric:tabular-nums}
+.rowLink>svg{color:var(--amber)}
+.rowLink.refill>svg:first-child{color:#89dccb}
+.rowLink.refill.depleted b,.danger{color:#ffbe92}
+.rowLink:hover{background:#fff1d911}
+.trayFoot .crateLink{border-radius:0;border-top:1px solid #fdecc134;padding-top:7px}
+.tidy{display:flex;justify-content:space-around}
+.tidy button{font-size:12px;color:#d0d3c9;font-weight:500}
+.tidy button:hover{color:var(--amber)}
+.tidy [data-act=trash]:hover{color:#ffb39c}
+.travel.store{border-color:#f1d59882;background:#11333aeb;color:#ffdd9f}
+.travel.store:hover{background:#325756}
+.travel kbd,#walkBar kbd{height:19px;min-width:19px;font-size:11px}
+#walkBar{display:flex;align-items:center;gap:12px;position:absolute;left:50%;bottom:6vh;transform:translateX(-50%);padding:12px 18px;background:var(--panel);border:1px solid #e4cc935e;box-shadow:0 4px 16px #06182142;border-radius:12px;overflow:hidden;font-weight:610;white-space:nowrap}
+#walkBar i{position:absolute;bottom:0;height:3px;left:0;width:100%;background:#f6cc80;transform-origin:left;transform:scaleX(0)}
+#walkBar b,.destinations b{color:var(--amber);margin-left:10px;font-variant-numeric:tabular-nums}
+#walkBar b{display:inline-block;min-width:3em}
+.dialog.travel,.dialog.supplies,.dialog.trash{max-width:min(92vw,550px)}
+.destinations{display:grid;gap:8px}
+.destinations button{gap:16px;padding:13px 16px;font-size:16px}
+.destinations svg,.batch>svg,.supplyBar svg{color:var(--amber)}
+.destinations b{margin-left:auto;white-space:nowrap;font-size:14px}
+.supplyBar,.batch,.destLinks{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.destLinks{margin-top:17px}
+.boxed{max-height:44vh;overflow:auto}
+.supplyBar,.batch{padding:13px;margin-bottom:13px;font-size:15px;font-weight:650;background:#a5d5c80d;border:1px solid #8cd8c066;border-radius:10px}
+.supplyBar span,.batch span{margin-right:auto}
+.supplyBar b{color:#a2e6d2}
+.batch{background:#ffda910f;border-color:#f9d08699}
+.batch span{flex:1;min-width:108px}
+.batch small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--soft);font-weight:460}
+.batch .main{margin:0}
+.toolLink{margin-top:14px}
+.dialog.shop .dialogTitle h2{margin-right:auto}
+.dialog.shop .ico{margin-left:0}
+@media(max-width:1050px),(max-height:680px){
+ .trayFoot{font-size:13px;padding:7px}
+ .trayFoot button{min-height:30px;gap:5px}
+ .tray{max-height:60vh}
+ .dialogTitle{gap:14px}
+ .supplyBar,.batch{padding:10px}
+}
+@media(max-width:940px){
+ .trayFoot,.tidy button{font-size:12px}
+ .tray{width:23vw;top:13%}
+ .desk header .right{justify-content:center}
+ .trayHead{padding:10px 8px}
+ .bench{max-width:47vw}
+ .trayFoot .setAside,.trayFoot .process{white-space:normal}
+ .travel.store{gap:5px}
+}
+@media(max-height:570px){
+ .tray{max-height:65vh;top:13%}.trayHead{padding:6px 8px}.trayFoot button{min-height:26px}
+ .trayFoot{padding:5px}.trayFoot .crateLink{padding-top:3px}.process{margin-bottom:4px}
+}
+@media(max-width:640px){
+ .tray{top:17%;width:45vw;max-height:50vh}
+ .traylist{max-height:16vh}.bench{min-width:92vw;max-width:94vw}
+ .trayFoot{padding:5px}.trayFoot button{min-height:28px}
+ .dialogTitle h2{font-size:19px}.dialogTitle{gap:8px}
+ .desk header{padding:9px 5px}
+ .desk header .right{justify-content:center}
+ .travel kbd,.travel svg,#walkBar kbd{display:none}
+ #walkBar{gap:5px;padding:8px;font-size:13px}
+ .beach .right{gap:4px!important}.beach .store{padding:0 8px}
+ .destinations button{padding:9px;gap:10px;font-size:14px}
+ .supplyBar,.batch{font-size:13px;gap:7px}.batch .main{padding:8px}
+}
+.trayFoot .yield{display:block;font-size:12px;color:#b5d5c6;text-align:center;margin:1px 0 6px}
+
+@media(min-width:701px) and (max-width:940px){
+ .desk header .location{display:flex;align-self:flex-start;min-height:34px;flex-shrink:0}
+ .desk header .location small,.desk header .seal{display:none}
+ .desk .location h2{font-size:16px}
+ .desk header .right{justify-content:flex-end}
+}
